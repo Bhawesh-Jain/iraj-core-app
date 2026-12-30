@@ -32,5 +32,26 @@ flutter run --dart-define=API_BASE=https://app.irajcore.com/api
 ## Building
 
 CI builds a release APK on every push (Actions › the run › Artifacts). It's
-signed with the debug key until the upload key is set up; the upload key is
-never kept in this repository.
+signed with the debug key, for trying only: a phone can't update it to a
+properly signed build without uninstalling first.
+
+## Releasing
+
+The **upload key** signs what goes to the Play Store and to salespeople's
+phones. It's made once, by its owner, and never kept in this repository.
+
+1. On your own computer, with Java installed, make the key:
+   `keytool -genkey -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+   Keep `upload.jks` and both passwords somewhere safe, such as your password
+   manager. Losing it means asking Google to reset the upload key.
+2. In this repository: Settings › Secrets and variables › Actions, add
+   `ANDROID_UPLOAD_KEYSTORE_BASE64` (the output of `base64 -i upload.jks`),
+   `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_PASSWORD` and
+   `ANDROID_UPLOAD_KEY_ALIAS` (`upload`).
+3. Tag a version: `git tag v0.2.0 && git push origin v0.2.0`. The Release
+   workflow builds a signed app bundle for the Play Store and a signed APK
+   for installing directly (Actions › the run › Artifacts).
+
+Google Play App Signing keeps the real signing key; the upload key only
+proves a build came from us. The store listing, its declarations and the
+field-test checklist are in `docs/play-store.md`.

@@ -1,0 +1,77 @@
+name: Release
+
+# A signed app bundle for the Play Store, and a signed APK for installing
+# straight onto salespeople's phones, from a tag like v0.2.0. Signed with the
+# upload key from this repository's secrets (README, Releasing); without
+# them the run stops and says so.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the upload key is set up
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the upload key to the repository's secrets first (README, Releasing)."
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+          cache: true
+      - name: Write the upload key for this run only
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
+          {
+            echo "storeFile=upload.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+          } > android/key.properties
+      - run: flutter pub get
+      - name: Version from the tag
+        id: version
+        run: |
+          name="${GITHUB_REF_NAME#v}"
+          case "$name" in [0-9]*) ;; *) name="0.0.0";; esac
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - run: >
+          flutter build appbundle --release
+          --build-name=${{ steps.version.outputs.name }}
+          --build-number=${{ github.run_number }}
+          --dart-define=API_BASE=${{ vars.API_BASE || 'https://app.irajcore.com/api' }}
+          --dart-define=APP_VERSION=${{ steps.version.outputs.name }}
+      - run: >
+          flutter build apk --release
+          --build-name=${{ steps.version.outputs.name }}
+          --build-number=${{ github.run_number }}
+          --dart-define=API_BASE=${{ vars.API_BASE || 'https://app.irajcore.com/api' }}
+          --dart-define=APP_VERSION=${{ steps.version.outputs.name }}
+      - name: Remove the key
+        if: always()
+        run: rm -f android/app/upload.jks android/key.properties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iraj-core-release
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
