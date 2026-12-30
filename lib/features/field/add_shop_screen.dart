@@ -8,10 +8,11 @@ import '../../widgets/errors.dart';
 import '../../widgets/where.dart';
 import 'providers.dart';
 import 'shop_screen.dart';
+import '../../l10n/lang.dart';
 
 /// A new shop, pinned where the phone stands, with a photo of its board.
 class AddShopScreen extends ConsumerStatefulWidget {
-  const AddShopScreen({super.key});
+  AddShopScreen({super.key});
 
   @override
   ConsumerState<AddShopScreen> createState() => _AddShopScreenState();
@@ -69,16 +70,16 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
         final again = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('A shop is close by'),
+            title: Text(t('A shop is close by')),
             content: Text(error.message),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(t('Cancel')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Add it anyway'),
+                child: Text(t('Add it anyway')),
               ),
             ],
           ),
@@ -95,41 +96,41 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add a shop here')),
+      appBar: AppBar(title: Text(t('Add a shop here'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         children: [
-          const Text("It's pinned where you stand now."),
-          const SizedBox(height: 16),
+          Text(t("It's pinned where you stand now.")),
+          SizedBox(height: 16),
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: "Shop's name"),
+            decoration: InputDecoration(labelText: t("Shop's name")),
           ),
           DropdownButtonFormField<String>(
             initialValue: _kind,
-            decoration: const InputDecoration(labelText: 'Kind of shop'),
+            decoration: InputDecoration(labelText: t('Kind of shop')),
             items: [
               for (final k in shopKinds.entries)
-                DropdownMenuItem(value: k.key, child: Text(k.value)),
+                DropdownMenuItem(value: k.key, child: Text(t(k.value))),
             ],
             onChanged: (v) => setState(() => _kind = v ?? 'GENERAL'),
           ),
           TextField(
             controller: _owner,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: "Owner's name"),
+            decoration: InputDecoration(labelText: t("Owner's name")),
           ),
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Phone'),
+            decoration: InputDecoration(labelText: t('Phone')),
           ),
           TextField(
             controller: _notes,
-            decoration: const InputDecoration(labelText: 'Notes'),
+            decoration: InputDecoration(labelText: t('Notes')),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: _busy
                 ? null
@@ -142,13 +143,13 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
                     );
                     if (picked != null) setState(() => _photo = picked);
                   },
-            icon: const Icon(Icons.photo_camera_outlined),
-            label: Text(_photo == null ? 'Photo of the board' : 'Photo taken; take again'),
+            icon: Icon(Icons.photo_camera_outlined),
+            label: Text(_photo == null ? t('Photo of the board') : t('Photo taken; take again')),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           FilledButton(
             onPressed: _busy ? null : _save,
-            child: const Text('Add the shop'),
+            child: Text(t('Add the shop')),
           ),
         ],
       ),

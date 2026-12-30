@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../widgets/errors.dart';
 import 'session.dart';
+import '../l10n/lang.dart';
 
 /// Email or mobile with a password, or an emailed six-digit code, as the web.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  SignInScreen({super.key});
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -31,7 +32,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     try {
       await ref.read(apiProvider).sendCode(_email.text.trim());
       setState(() => _codeSent = true);
-      if (mounted) showDone(context, 'If that account exists, a code is on its way.');
+      if (mounted) showDone(context, t('If that account exists, a code is on its way.'));
     } catch (e) {
       if (mounted) showError(context, ref, e);
     } finally {
@@ -63,23 +64,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           children: [
-            const SizedBox(height: 32),
-            Text('Iraj Core', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 8),
-            const Text('Sign in with the account you use on the web.'),
-            const SizedBox(height: 24),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () =>
+                    Lang.choose(Lang.code.value == 'hi' ? 'en' : 'hi'),
+                child: Text(Lang.code.value == 'hi' ? 'English' : 'हिंदी'),
+              ),
+            ),
+            SizedBox(height: 32),
+            Text(t('Iraj Core'), style: Theme.of(context).textTheme.headlineMedium),
+            SizedBox(height: 8),
+            Text(t('Sign in with the account you use on the web.')),
+            SizedBox(height: 24),
             TextField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(
-                labelText: 'Email or mobile number',
+              decoration: InputDecoration(
+                labelText: t('Email or mobile number'),
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (askSecret)
               TextField(
                 controller: _secret,
@@ -87,14 +96,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 keyboardType:
                     _byCode ? TextInputType.number : TextInputType.visiblePassword,
                 decoration: InputDecoration(
-                  labelText: _byCode ? 'The 6-digit code' : 'Password',
-                  border: const OutlineInputBorder(),
+                  labelText: _byCode ? t('The 6-digit code') : t('Password'),
+                  border: OutlineInputBorder(),
                 ),
               ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             FilledButton(
               onPressed: _busy ? null : (askSecret ? _signIn : _sendCode),
-              child: Text(askSecret ? 'Sign in' : 'Email me a code'),
+              child: Text(askSecret ? t('Sign in') : t('Email me a code')),
             ),
             TextButton(
               onPressed: _busy
@@ -104,7 +113,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         _codeSent = false;
                         _secret.clear();
                       }),
-              child: Text(_byCode ? 'Use my password' : 'Sign in with a code instead'),
+              child: Text(_byCode ? t('Use my password') : t('Sign in with a code instead')),
             ),
           ],
         ),

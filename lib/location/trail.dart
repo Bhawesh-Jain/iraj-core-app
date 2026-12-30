@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../api/api.dart';
 import '../local/store.dart';
+import '../l10n/lang.dart';
 
 /// The working day's trail: where the phone is about every five minutes,
 /// with the screen off too, between Start my day and End my day and never
@@ -39,10 +40,10 @@ class Trail extends ChangeNotifier {
       accuracy: LocationAccuracy.medium,
       distanceFilter: 0,
       intervalDuration: every,
-      foregroundNotificationConfig: const ForegroundNotificationConfig(
-        notificationTitle: 'Iraj Core is recording your working day',
+      foregroundNotificationConfig: ForegroundNotificationConfig(
+        notificationTitle: t('Iraj Core is recording your working day'),
         notificationText:
-            'Your location is recorded until you end your day in the app.',
+            t('Your location is recorded until you end your day in the app.'),
         enableWakeLock: true,
       ),
     );

@@ -2,12 +2,13 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/lang.dart';
 
 /// Many phones stop apps in the background to save battery, which stops the
 /// day's trail. This walks the salesperson through allowing Iraj Core, with
 /// the steps for their phone's maker.
 class BatteryScreen extends StatefulWidget {
-  const BatteryScreen({super.key});
+  BatteryScreen({super.key});
 
   static const _seenKey = 'battery_setup_seen';
 
@@ -18,7 +19,7 @@ class BatteryScreen extends StatefulWidget {
     await prefs.setBool(_seenKey, true);
     if (!context.mounted) return;
     await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const BatteryScreen()));
+        .push(MaterialPageRoute(builder: (_) => BatteryScreen()));
   }
 
   @override
@@ -48,78 +49,76 @@ class _BatteryScreenState extends State<BatteryScreen> {
   List<String> get _steps {
     if (_maker.contains('xiaomi') || _maker.contains('redmi') || _maker.contains('poco')) {
       return [
-        'Open Settings › Apps › Manage apps › Iraj Core.',
-        'Turn on Autostart.',
-        'Tap Battery saver and choose No restrictions.',
-        'In recent apps, press and hold Iraj Core and tap the lock.',
+        t('Open Settings › Apps › Manage apps › Iraj Core.'),
+        t('Turn on Autostart.'),
+        t('Tap Battery saver and choose No restrictions.'),
+        t('In recent apps, press and hold Iraj Core and tap the lock.'),
       ];
     }
     if (_maker.contains('oppo') || _maker.contains('realme') || _maker.contains('oneplus')) {
       return [
-        'Open Settings › Apps › App management › Iraj Core.',
-        'Tap Battery usage: allow background activity and auto launch.',
-        'In recent apps, pull Iraj Core down (or tap its menu) to lock it.',
+        t('Open Settings › Apps › App management › Iraj Core.'),
+        t('Tap Battery usage: allow background activity and auto launch.'),
+        t('In recent apps, pull Iraj Core down (or tap its menu) to lock it.'),
       ];
     }
     if (_maker.contains('vivo') || _maker.contains('iqoo')) {
       return [
-        'Open Settings › Battery › Background power consumption management.',
-        'Find Iraj Core and allow high background power use.',
-        'Open i Manager › App manager › Autostart and turn on Iraj Core.',
+        t('Open Settings › Battery › Background power consumption management.'),
+        t('Find Iraj Core and allow high background power use.'),
+        t('Open i Manager › App manager › Autostart and turn on Iraj Core.'),
       ];
     }
     if (_maker.contains('samsung')) {
       return [
-        'Open Settings › Apps › Iraj Core › Battery.',
-        'Choose Unrestricted.',
-        'Open Settings › Battery › Background usage limits and make sure Iraj Core is not in Sleeping apps.',
+        t('Open Settings › Apps › Iraj Core › Battery.'),
+        t('Choose Unrestricted.'),
+        t('Open Settings › Battery › Background usage limits and make sure Iraj Core is not in Sleeping apps.'),
       ];
     }
     return [
-      'Open Settings › Apps › Iraj Core › Battery.',
-      'Choose Unrestricted, or turn off battery optimisation for it.',
+      t('Open Settings › Apps › Iraj Core › Battery.'),
+      t('Choose Unrestricted, or turn off battery optimisation for it.'),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Keep recording with the screen off')),
+      appBar: AppBar(title: Text(t('Keep recording with the screen off'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         children: [
-          const Text(
-            'Your phone may stop Iraj Core in the background to save battery, '
-            'and then your trail has gaps. A few settings stop that.',
+          Text(
+            t('Your phone may stop Iraj Core in the background to save battery, and then your trail has gaps. A few settings stop that.'),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           if (_unrestricted == true)
-            const Text('Battery optimisation is already off for Iraj Core.')
+            Text(t('Battery optimisation is already off for Iraj Core.'))
           else
             FilledButton(
               onPressed: () async {
                 await Permission.ignoreBatteryOptimizations.request();
                 await _load();
               },
-              child: const Text('Turn off battery optimisation'),
+              child: Text(t('Turn off battery optimisation')),
             ),
-          const SizedBox(height: 24),
-          Text('On this phone', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
+          SizedBox(height: 24),
+          Text(t('On this phone'), style: Theme.of(context).textTheme.titleMedium),
+          SizedBox(height: 8),
           for (final (i, step) in _steps.indexed)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: EdgeInsets.only(bottom: 8),
               child: Text('${i + 1}. $step'),
             ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           OutlinedButton(
             onPressed: openAppSettings,
-            child: const Text("Open Iraj Core's settings"),
+            child: Text(t("Open Iraj Core's settings")),
           ),
-          const SizedBox(height: 24),
-          const Text(
-            "Don't swipe Iraj Core away from recent apps during your day: that "
-            'stops the recording until you open it again.',
+          SizedBox(height: 24),
+          Text(
+            t("Don't swipe Iraj Core away from recent apps during your day: that stops the recording until you open it again."),
           ),
         ],
       ),

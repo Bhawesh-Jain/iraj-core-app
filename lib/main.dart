@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth/session.dart';
 import 'auth/sign_in_screen.dart';
 import 'auth/workspace_screen.dart';
 import 'features/field/today_screen.dart';
+import 'l10n/lang.dart';
 import 'widgets/errors.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Lang.load();
   runApp(const ProviderScope(child: IrajCoreApp()));
 }
 
@@ -16,13 +20,25 @@ class IrajCoreApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Iraj Core',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE9732C)),
-        useMaterial3: true,
+    // A new language rebuilds every screen in it.
+    return ValueListenableBuilder<String>(
+      valueListenable: Lang.code,
+      builder: (context, code, _) => MaterialApp(
+        key: ValueKey(code),
+        title: 'Iraj Core',
+        locale: Locale(code),
+        supportedLocales: const [Locale('en'), Locale('hi')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE9732C)),
+          useMaterial3: true,
+        ),
+        home: const _Home(),
       ),
-      home: const _Home(),
     );
   }
 }

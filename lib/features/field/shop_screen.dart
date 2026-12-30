@@ -9,11 +9,12 @@ import '../../widgets/errors.dart';
 import '../../widgets/money.dart';
 import '../../widgets/where.dart';
 import 'providers.dart';
+import '../../l10n/lang.dart';
 
 /// A shop: what it owes, checking in and out, and on a visit its order
 /// sheet at its own prices, selling from the bag and money collected.
 class ShopScreen extends ConsumerStatefulWidget {
-  const ShopScreen({super.key, required this.shopId});
+  ShopScreen({super.key, required this.shopId});
   final String shopId;
 
   @override
@@ -50,7 +51,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         _refresh();
         if (mounted && visit.offSite) {
           showDone(context,
-              "Checked in. You seem to be away from the shop's pin, so the visit is marked off-site.");
+              t("Checked in. You seem to be away from the shop's pin, so the visit is marked off-site."));
         }
       });
 
@@ -60,12 +61,12 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       reason = await showDialog<String>(
         context: context,
         builder: (context) => SimpleDialog(
-          title: const Text('Why no order?'),
+          title: Text(t('Why no order?')),
           children: [
             for (final r in noOrderReasons.entries)
               SimpleDialogOption(
                 onPressed: () => Navigator.pop(context, r.key),
-                child: Text(r.value),
+                child: Text(t(r.value)),
               ),
           ],
         ),
@@ -91,14 +92,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       final api = ref.read(fieldApiProvider);
       if (fromBag) {
         final number = await api.sell(widget.shopId, visitId, lines);
-        if (mounted) showDone(context, 'Sold. Bill $number is issued.');
+        if (mounted) showDone(context, t('Sold. Bill {number} is issued.', {'number': number}));
       } else {
         final order = await api.takeOrder(widget.shopId, visitId, lines);
         if (mounted) {
           showDone(
               context,
               order.overLimit ??
-                  'Order of ${money(order.totalPaise)} booked.');
+                  t('Order of {money} booked.', {'money': money(order.totalPaise)}));
         }
       }
       _ordered = true;
@@ -109,7 +110,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   Future<void> _collect(String? visitId) async {
     final taken = await showDialog<_Money>(
       context: context,
-      builder: (_) => const _CollectDialog(),
+      builder: (_) => _CollectDialog(),
     );
     if (taken == null) return;
     await _run(() async {
@@ -123,7 +124,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       _refresh();
       if (mounted) {
         showDone(context,
-            'Receipt ${receipt.receiptNumber}. Still owed: ${money(receipt.leftPaise)}.');
+            t('Receipt {number}. Still owed: {money}.', {'number': receipt.receiptNumber, 'money': money(receipt.leftPaise)}));
       }
     });
   }
@@ -138,7 +139,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     if (picked == null) return;
     await _run(() async {
       await ref.read(fieldApiProvider).addShopPhoto(widget.shopId, picked.path);
-      if (mounted) showDone(context, 'Photo added.');
+      if (mounted) showDone(context, t('Photo added.'));
     });
   }
 
@@ -150,60 +151,60 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final elsewhere = open != null && !here;
     return Scaffold(
       appBar: AppBar(
-        title: Text(detail.value?.shop.name ?? 'Shop'),
+        title: Text(detail.value?.shop.name ?? t('Shop')),
         actions: [
           IconButton(
-            tooltip: 'Add a photo',
-            icon: const Icon(Icons.photo_camera_outlined),
+            tooltip: t('Add a photo'),
+            icon: Icon(Icons.photo_camera_outlined),
             onPressed: _busy ? null : _photo,
           ),
         ],
       ),
       body: detail.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(child: CircularProgressIndicator()),
         error: (e, _) => LoadFailed(
           error: e,
           retry: () => ref.invalidate(shopProvider(widget.shopId)),
         ),
         data: (shop) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           children: [
             _About(shop: shop),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (elsewhere)
-              Text('You are checked in at ${open.shopName}. Check out there first.')
+              Text(t('You are checked in at {shop}. Check out there first.', {'shop': open.shopName}))
             else if (!here)
               FilledButton.icon(
                 onPressed: _busy ? null : _checkIn,
-                icon: const Icon(Icons.login),
-                label: const Text('Check in'),
+                icon: Icon(Icons.login),
+                label: Text(t('Check in')),
               )
             else ...[
               FilledButton.icon(
                 onPressed: _busy
                     ? null
                     : () => _order(shop, open.id, fromBag: false),
-                icon: const Icon(Icons.receipt_long),
-                label: const Text('Take an order'),
+                icon: Icon(Icons.receipt_long),
+                label: Text(t('Take an order')),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed:
                     _busy ? null : () => _order(shop, open.id, fromBag: true),
-                icon: const Icon(Icons.shopping_bag_outlined),
-                label: const Text('Sell from my bag'),
+                icon: Icon(Icons.shopping_bag_outlined),
+                label: Text(t('Sell from my bag')),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _busy ? null : () => _collect(open.id),
-                icon: const Icon(Icons.currency_rupee),
-                label: const Text('Collect money'),
+                icon: Icon(Icons.currency_rupee),
+                label: Text(t('Collect money')),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               TextButton.icon(
                 onPressed: _busy ? null : () => _checkOut(open.id),
-                icon: const Icon(Icons.logout),
-                label: const Text('Check out'),
+                icon: Icon(Icons.logout),
+                label: Text(t('Check out')),
               ),
             ],
           ],
@@ -214,7 +215,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 }
 
 class _About extends StatelessWidget {
-  const _About({required this.shop});
+  _About({required this.shop});
   final ShopDetail shop;
 
   @override
@@ -224,12 +225,12 @@ class _About extends StatelessWidget {
     final phone = s.phone;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              [shopKinds[s.kind] ?? s.kind, if (s.beat != null) s.beat!]
+              [t(shopKinds[s.kind] ?? s.kind), if (s.beat != null) s.beat!]
                   .join(' · '),
               style: Theme.of(context).textTheme.labelLarge,
             ),
@@ -238,19 +239,20 @@ class _About extends StatelessWidget {
               TextButton.icon(
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
-                icon: const Icon(Icons.call, size: 18),
+                icon: Icon(Icons.call, size: 18),
                 label: Text(phone),
               ),
             if (shop.cashOnly)
-              const Text('Cash only until a manager approves this shop.'),
+              Text(t('Cash only until a manager approves this shop.')),
             if (dues != null && dues.totalPaise > 0)
               Text(
-                'Owes ${money(dues.totalPaise)}'
-                '${dues.over60Paise > 0 ? ', ${money(dues.over60Paise)} of it over 60 days' : ''}.',
+                dues.over60Paise > 0
+                    ? t('Owes {money}, {old} of it over 60 days.', {'money': money(dues.totalPaise), 'old': money(dues.over60Paise)})
+                    : t('Owes {money}.', {'money': money(dues.totalPaise)}),
               ),
             if (shop.schemes.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('Schemes', style: Theme.of(context).textTheme.labelLarge),
+              SizedBox(height: 8),
+              Text(t('Schemes'), style: Theme.of(context).textTheme.labelLarge),
               for (final scheme in shop.schemes) Text(scheme.name),
             ],
           ],
@@ -263,7 +265,7 @@ class _About extends StatelessWidget {
 /// Quantities for each item at the shop's prices. The total here is before
 /// schemes; Iraj Core works out the real one and says it back.
 class _OrderSheet extends StatefulWidget {
-  const _OrderSheet({required this.shop, required this.fromBag});
+  _OrderSheet({required this.shop, required this.fromBag});
   final ShopDetail shop;
   final bool fromBag;
 
@@ -290,18 +292,18 @@ class _OrderSheetState extends State<_OrderSheet> {
     ];
     return Scaffold(
       appBar: AppBar(
-          title: Text(widget.fromBag ? 'Sell from my bag' : 'Take an order')),
+          title: Text(widget.fromBag ? t('Sell from my bag') : t('Take an order'))),
       body: ListView(
         children: [
           for (final item in widget.shop.items)
             ListTile(
               title: Text(item.name),
-              subtitle: Text('${money(item.unitPaise)} a ${item.unit}'),
+              subtitle: Text(t('{money} a {unit}', {'money': money(item.unitPaise), 'unit': item.unit})),
               trailing: SizedBox(
                 width: 80,
                 child: TextField(
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                      TextInputType.numberWithOptions(decimal: true),
                   textAlign: TextAlign.end,
                   decoration: InputDecoration(hintText: '0', suffixText: item.unit),
                   onChanged: (v) => setState(
@@ -310,20 +312,20 @@ class _OrderSheetState extends State<_OrderSheet> {
               ),
             ),
           if (widget.shop.items.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(24),
-              child: Text('This shop has no items on its order sheet.'),
+              child: Text(t('This shop has no items on its order sheet.')),
             ),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           child: FilledButton(
             onPressed: lines.isEmpty ? null : () => Navigator.pop(context, lines),
             child: Text(lines.isEmpty
-                ? 'Enter quantities'
-                : '${widget.fromBag ? 'Sell' : 'Book'} · ${money(_beforeSchemes)} before schemes'),
+                ? t('Enter quantities')
+                : widget.fromBag ? t('Sell · {money} before schemes', {'money': money(_beforeSchemes)}) : t('Book · {money} before schemes', {'money': money(_beforeSchemes)})),
           ),
         ),
       ),
@@ -332,14 +334,14 @@ class _OrderSheetState extends State<_OrderSheet> {
 }
 
 class _Money {
-  const _Money(this.paise, this.method, this.reference);
+  _Money(this.paise, this.method, this.reference);
   final int paise;
   final String method;
   final String? reference;
 }
 
 class _CollectDialog extends StatefulWidget {
-  const _CollectDialog();
+  _CollectDialog();
 
   @override
   State<_CollectDialog> createState() => _CollectDialogState();
@@ -361,23 +363,23 @@ class _CollectDialogState extends State<_CollectDialog> {
   Widget build(BuildContext context) {
     final paise = paiseFrom(_amount.text);
     return AlertDialog(
-      title: const Text('Collect money'),
+      title: Text(t('Collect money')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _amount,
             autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Amount', prefixText: '₹ '),
+            keyboardType: TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: t('Amount'), prefixText: '₹ '),
             onChanged: (_) => setState(() {}),
           ),
           DropdownButtonFormField<String>(
             initialValue: _method,
-            decoration: const InputDecoration(labelText: 'How'),
+            decoration: InputDecoration(labelText: t('How')),
             items: [
               for (final m in collectionMethods.entries)
-                DropdownMenuItem(value: m.key, child: Text(m.value)),
+                DropdownMenuItem(value: m.key, child: Text(t(m.value))),
             ],
             onChanged: (v) => setState(() => _method = v ?? 'CASH'),
           ),
@@ -385,7 +387,7 @@ class _CollectDialogState extends State<_CollectDialog> {
             TextField(
               controller: _reference,
               decoration: InputDecoration(
-                labelText: _method == 'CHEQUE' ? 'Cheque number' : 'Reference',
+                labelText: _method == 'CHEQUE' ? t('Cheque number') : t('Reference'),
               ),
             ),
         ],
@@ -393,7 +395,7 @@ class _CollectDialogState extends State<_CollectDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(t('Cancel')),
         ),
         FilledButton(
           onPressed: paise == null
@@ -406,7 +408,7 @@ class _CollectDialogState extends State<_CollectDialog> {
                       _reference.text.trim().isEmpty ? null : _reference.text.trim(),
                     ),
                   ),
-          child: Text(paise == null ? 'Collect' : 'Collect ${money(paise)}'),
+          child: Text(paise == null ? t('Collect') : t('Collect {money}', {'money': money(paise)})),
         ),
       ],
     );

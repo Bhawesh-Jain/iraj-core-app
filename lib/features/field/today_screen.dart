@@ -17,13 +17,14 @@ import 'find_shops_screen.dart';
 import 'offline_screens.dart';
 import 'providers.dart';
 import 'shop_screen.dart';
+import '../../l10n/lang.dart';
 
 final _time = DateFormat.jm();
 
 /// Today: start or end the day, today's beats and shops in order, the open
 /// visit and the day's totals.
 class TodayScreen extends ConsumerWidget {
-  const TodayScreen({super.key});
+  TodayScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,13 +32,13 @@ class TodayScreen extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(session?.workspace?.name ?? 'Today'),
+        title: Text(session?.workspace?.name ?? t('Today')),
         actions: [
           IconButton(
-            tooltip: 'Find a shop',
-            icon: const Icon(Icons.search),
+            tooltip: t('Find a shop'),
+            icon: Icon(Icons.search),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const FindShopsScreen()),
+              MaterialPageRoute(builder: (_) => FindShopsScreen()),
             ),
           ),
           PopupMenuButton<String>(
@@ -45,12 +46,14 @@ class TodayScreen extends ConsumerWidget {
               final session = ref.read(sessionProvider.notifier);
               if (choice == 'add') {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AddShopScreen()),
+                  MaterialPageRoute(builder: (_) => AddShopScreen()),
                 );
               } else if (choice == 'battery') {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const BatteryScreen()),
+                  MaterialPageRoute(builder: (_) => BatteryScreen()),
                 );
+              } else if (choice == 'language') {
+                Lang.choose(Lang.code.value == 'hi' ? 'en' : 'hi');
               } else if (choice == 'switch') {
                 session.switchWorkspace();
               } else if (choice == 'out') {
@@ -58,18 +61,22 @@ class TodayScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'add', child: Text('Add a shop here')),
-              const PopupMenuItem(
-                  value: 'battery', child: Text('Keep recording with the screen off')),
+              PopupMenuItem(value: 'add', child: Text(t('Add a shop here'))),
+              PopupMenuItem(
+                  value: 'battery', child: Text(t('Keep recording with the screen off'))),
               if ((session?.me?.workspaces.length ?? 0) > 1)
-                const PopupMenuItem(value: 'switch', child: Text('Switch workspace')),
-              const PopupMenuItem(value: 'out', child: Text('Sign out')),
+                PopupMenuItem(value: 'switch', child: Text(t('Switch workspace'))),
+              PopupMenuItem(
+                value: 'language',
+                child: Text(Lang.code.value == 'hi' ? 'English' : 'हिंदी'),
+              ),
+              PopupMenuItem(value: 'out', child: Text(t('Sign out'))),
             ],
           ),
         ],
       ),
       body: today.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(child: CircularProgressIndicator()),
         error: (e, _) => ApiError.from(e).noSignal
             ? OfflineToday(retry: () => ref.invalidate(todayProvider))
             : LoadFailed(
@@ -79,25 +86,25 @@ class TodayScreen extends ConsumerWidget {
         data: (day) => RefreshIndicator(
           onRefresh: () => ref.refresh(todayProvider.future),
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: EdgeInsets.only(bottom: 32),
             children: [
               _DayCard(day: day),
-              const _WaitingVisits(),
+              _WaitingVisits(),
               if (day.openVisit != null) _OpenVisitCard(visit: day.openVisit!),
               _Totals(day: day),
               for (final beat in day.beats) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
                   child: Text(beat.name,
                       style: Theme.of(context).textTheme.titleMedium),
                 ),
                 for (final shop in beat.shops) _ShopTile(shop: shop),
               ],
               if (day.beats.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'No beat today. Use search to find a shop, or add one where you stand.',
+                    t('No beat today. Use search to find a shop, or add one where you stand.'),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -110,7 +117,7 @@ class TodayScreen extends ConsumerWidget {
 }
 
 class _DayCard extends ConsumerStatefulWidget {
-  const _DayCard({required this.day});
+  _DayCard({required this.day});
   final Today day;
 
   @override
@@ -127,16 +134,16 @@ class _DayCardState extends ConsumerState<_DayCard> {
       accept = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text("What's recorded"),
+              title: Text(t("What's recorded")),
               content: Text(day.notice),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Not now'),
+                  child: Text(t('Not now')),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('I accept'),
+                  child: Text(t('I accept')),
                 ),
               ],
             ),
@@ -148,7 +155,7 @@ class _DayCardState extends ConsumerState<_DayCard> {
     final located = await askForTrail(context);
     if (!located && mounted) {
       showDone(context,
-          'Your day starts without your trail. Allow location to record it.');
+          t('Your day starts without your trail. Allow location to record it.'));
     }
     setState(() => _busy = true);
     try {
@@ -168,16 +175,16 @@ class _DayCardState extends ConsumerState<_DayCard> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('End your day?'),
-        content: const Text('Nothing more is recorded until you start tomorrow.'),
+        title: Text(t('End your day?')),
+        content: Text(t('Nothing more is recorded until you start tomorrow.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep going'),
+            child: Text(t('Keep going')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('End my day'),
+            child: Text(t('End my day')),
           ),
         ],
       ),
@@ -203,20 +210,20 @@ class _DayCardState extends ConsumerState<_DayCard> {
     final String text;
     Widget? action;
     if (day.started) {
-      text = 'Your day started at ${_time.format(day.startedAt!.toLocal())}.';
+      text = t('Your day started at {time}.', {'time': _time.format(day.startedAt!.toLocal())});
       action = OutlinedButton(
-          onPressed: _busy ? null : _end, child: const Text('End my day'));
+          onPressed: _busy ? null : _end, child: Text(t('End my day')));
     } else if (day.ended) {
-      text = 'Your day ended at ${_time.format(day.endedAt!.toLocal())}.';
+      text = t('Your day ended at {time}.', {'time': _time.format(day.endedAt!.toLocal())});
     } else {
-      text = "Your day hasn't started.";
+      text = t("Your day hasn't started.");
       action = FilledButton(
-          onPressed: _busy ? null : _start, child: const Text('Start my day'));
+          onPressed: _busy ? null : _start, child: Text(t('Start my day')));
     }
     return Card(
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.all(16),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -227,25 +234,25 @@ class _DayCardState extends ConsumerState<_DayCard> {
               ],
             ),
             if (day.started) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               ListenableBuilder(
                 listenable: Trail.instance,
                 builder: (context, _) => Trail.instance.recording
-                    ? const Row(
+                    ? Row(
                         children: [
                           Icon(Icons.location_on, size: 18),
                           SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                                'Recording your location for your working day.'),
+                                t('Recording your location for your working day.')),
                           ),
                         ],
                       )
                     : TextButton.icon(
                         style: TextButton.styleFrom(padding: EdgeInsets.zero),
                         onPressed: _busy ? null : _resume,
-                        icon: const Icon(Icons.location_off, size: 18),
-                        label: const Text('Your trail is not recording. Turn it on'),
+                        icon: Icon(Icons.location_off, size: 18),
+                        label: Text(t('Your trail is not recording. Turn it on')),
                       ),
               ),
             ],
@@ -264,7 +271,7 @@ class _DayCardState extends ConsumerState<_DayCard> {
 /// Visits made without signal that the server refused, with why, until
 /// they're thrown away; and how many still wait for signal.
 class _WaitingVisits extends StatefulWidget {
-  const _WaitingVisits();
+  _WaitingVisits();
 
   @override
   State<_WaitingVisits> createState() => _WaitingVisitsState();
@@ -281,30 +288,30 @@ class _WaitingVisitsState extends State<_WaitingVisits> {
       future: _visits,
       builder: (context, snap) {
         final visits = snap.data ?? const <QueuedVisit>[];
-        if (visits.isEmpty) return const SizedBox.shrink();
+        if (visits.isEmpty) return SizedBox.shrink();
         final waiting = visits.where((v) => v.state == 'waiting').length;
         return Card(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
+          margin: EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (waiting > 0)
                 ListTile(
-                  leading: const Icon(Icons.cloud_upload_outlined),
+                  leading: Icon(Icons.cloud_upload_outlined),
                   title: Text(
-                      '$waiting ${waiting == 1 ? 'visit' : 'visits'} made without signal, being sent.'),
+                      waiting == 1 ? t('1 visit made without signal, being sent.') : t('{n} visits made without signal, being sent.', {'n': waiting})),
                 ),
               for (final v in visits.where((v) => v.state == 'refused'))
                 ListTile(
-                  leading: const Icon(Icons.error_outline),
-                  title: Text("${v.shopName}: not taken"),
-                  subtitle: Text(v.why ?? 'Iraj Core refused this visit.'),
+                  leading: Icon(Icons.error_outline),
+                  title: Text(t('{shop}: not taken', {'shop': v.shopName})),
+                  subtitle: Text(v.why ?? t('Iraj Core refused this visit.')),
                   trailing: TextButton(
                     onPressed: () async {
                       await (await LocalStore.open()).forgetVisit(v.key);
                       setState(() => _visits = _read());
                     },
-                    child: const Text('Throw away'),
+                    child: Text(t('Throw away')),
                   ),
                 ),
             ],
@@ -316,19 +323,19 @@ class _WaitingVisitsState extends State<_WaitingVisits> {
 }
 
 class _OpenVisitCard extends StatelessWidget {
-  const _OpenVisitCard({required this.visit});
+  _OpenVisitCard({required this.visit});
   final OpenVisit visit;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       color: Theme.of(context).colorScheme.primaryContainer,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: EdgeInsets.symmetric(horizontal: 16),
       child: ListTile(
-        title: Text('At ${visit.shopName}'),
+        title: Text(t('At {shop}', {'shop': visit.shopName})),
         subtitle: Text(
-            'Checked in at ${_time.format(visit.startedAt.toLocal())}. Check out when you leave.'),
-        trailing: const Icon(Icons.chevron_right),
+            t('Checked in at {time}. Check out when you leave.', {'time': _time.format(visit.startedAt.toLocal())})),
+        trailing: Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => ShopScreen(shopId: visit.shopId),
         )),
@@ -338,14 +345,14 @@ class _OpenVisitCard extends StatelessWidget {
 }
 
 class _Totals extends StatelessWidget {
-  const _Totals({required this.day});
+  _Totals({required this.day});
   final Today day;
 
   @override
   Widget build(BuildContext context) {
     final target = day.targetPaise;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -353,16 +360,16 @@ class _Totals extends StatelessWidget {
             spacing: 24,
             runSpacing: 8,
             children: [
-              _Figure('Visits', '${day.visits}'),
-              _Figure('Ordered', money(day.orderedPaise)),
-              _Figure('Collected', money(day.collectedPaise)),
-              _Figure('Cash with you', money(day.heldPaise)),
+              _Figure(t('Visits'), '${day.visits}'),
+              _Figure(t('Ordered'), money(day.orderedPaise)),
+              _Figure(t('Collected'), money(day.collectedPaise)),
+              _Figure(t('Cash with you'), money(day.heldPaise)),
             ],
           ),
           if (target != null && target > 0) ...[
-            const SizedBox(height: 12),
-            Text('This month: ${money(day.achievedPaise ?? 0)} of ${money(target)}'),
-            const SizedBox(height: 4),
+            SizedBox(height: 12),
+            Text(t('This month: {done} of {target}', {'done': money(day.achievedPaise ?? 0), 'target': money(target)})),
+            SizedBox(height: 4),
             LinearProgressIndicator(
               value: ((day.achievedPaise ?? 0) / target).clamp(0, 1).toDouble(),
             ),
@@ -374,7 +381,7 @@ class _Totals extends StatelessWidget {
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure(this.label, this.value);
+  _Figure(this.label, this.value);
   final String label;
   final String value;
 
@@ -391,7 +398,7 @@ class _Figure extends StatelessWidget {
 }
 
 class _ShopTile extends StatelessWidget {
-  const _ShopTile({required this.shop});
+  _ShopTile({required this.shop});
   final ShopCard shop;
 
   @override
@@ -405,10 +412,10 @@ class _ShopTile extends StatelessWidget {
       title: Text(shop.name),
       subtitle: Text([
         if (shop.ownerName != null) shop.ownerName!,
-        if (owed != null && owed > 0) 'Owes ${money(owed)}',
-        if (!shop.approved) 'Cash only',
+        if (owed != null && owed > 0) t('Owes {money}', {'money': money(owed)}),
+        if (!shop.approved) t('Cash only'),
       ].join(' · ')),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Icon(Icons.chevron_right),
       onTap: () => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ShopScreen(shopId: shop.id),
       )),

@@ -7,10 +7,11 @@ import '../../widgets/money.dart';
 import '../../widgets/where.dart';
 import 'providers.dart';
 import 'shop_screen.dart';
+import '../../l10n/lang.dart';
 
 /// Shops by name, owner, city or phone, or those within 500 m.
 class FindShopsScreen extends ConsumerStatefulWidget {
-  const FindShopsScreen({super.key});
+  FindShopsScreen({super.key});
 
   @override
   ConsumerState<FindShopsScreen> createState() => _FindShopsScreenState();
@@ -35,7 +36,7 @@ class _FindShopsScreenState extends ConsumerState<FindShopsScreen> {
         final pin = await whereNow();
         if (pin == null) {
           if (mounted) {
-            showDone(context, 'Turn on location to find shops near you.');
+            showDone(context, t('Turn on location to find shops near you.'));
           }
           return;
         }
@@ -54,20 +55,20 @@ class _FindShopsScreenState extends ConsumerState<FindShopsScreen> {
   Widget build(BuildContext context) {
     final rows = _rows;
     return Scaffold(
-      appBar: AppBar(title: const Text('Find a shop')),
+      appBar: AppBar(title: Text(t('Find a shop'))),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: TextField(
               controller: _q,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _find(),
               decoration: InputDecoration(
-                hintText: 'Name, owner, city or phone',
-                border: const OutlineInputBorder(),
+                hintText: t('Name, owner, city or phone'),
+                border: OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.search),
+                  icon: Icon(Icons.search),
                   onPressed: _busy ? null : _find,
                 ),
               ),
@@ -75,28 +76,28 @@ class _FindShopsScreenState extends ConsumerState<FindShopsScreen> {
           ),
           TextButton.icon(
             onPressed: _busy ? null : () => _find(near: true),
-            icon: const Icon(Icons.near_me_outlined),
-            label: const Text('Shops near me'),
+            icon: Icon(Icons.near_me_outlined),
+            label: Text(t('Shops near me')),
           ),
-          if (_busy) const LinearProgressIndicator(),
+          if (_busy) LinearProgressIndicator(),
           Expanded(
             child: rows == null
-                ? const SizedBox.shrink()
+                ? SizedBox.shrink()
                 : rows.isEmpty
-                    ? const Center(child: Text('No shops found.'))
+                    ? Center(child: Text(t('No shops found.')))
                     : ListView(
                         children: [
                           for (final s in rows)
                             ListTile(
                               title: Text(s.name),
                               subtitle: Text([
-                                if (s.metres != null) '${s.metres} m away',
+                                if (s.metres != null) t('{m} m away', {'m': s.metres}),
                                 if (s.city != null) s.city!,
                                 if (s.beat != null) s.beat!,
                                 if ((s.owedPaise ?? 0) > 0)
-                                  'Owes ${money(s.owedPaise!)}',
+                                  t('Owes {money}', {'money': money(s.owedPaise!)}),
                               ].join(' · ')),
-                              trailing: const Icon(Icons.chevron_right),
+                              trailing: Icon(Icons.chevron_right),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (_) => ShopScreen(shopId: s.id),

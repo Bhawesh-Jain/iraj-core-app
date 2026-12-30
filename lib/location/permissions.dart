@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../l10n/lang.dart';
 
 /// Asks for what the trail needs, after saying plainly what it's for, as
 /// Google Play asks: location (shown before Android's own prompt) and
@@ -12,20 +13,20 @@ Future<bool> askForTrail(BuildContext context) async {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Location is off'),
-        content: const Text(
-            "Turn on your phone's location to start your day. Iraj Core records where you are only during your working day."),
+        title: Text(t('Location is off')),
+        content: Text(
+            t("Turn on your phone's location to start your day. Iraj Core records where you are only during your working day.")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Not now'),
+            child: Text(t('Not now')),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
               Geolocator.openLocationSettings();
             },
-            child: const Text('Open settings'),
+            child: Text(t('Open settings')),
           ),
         ],
       ),
@@ -41,22 +42,18 @@ Future<bool> askForTrail(BuildContext context) async {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Your location during your working day'),
-        content: const Text(
-          'Iraj Core collects location data to record your working day\'s trail '
-          'and where you check in at shops, even when the app is closed or not '
-          'in use. It records only between Start my day and End my day, shows a '
-          'notification the whole time, and your manager sees your trail. It '
-          'isn\'t used for ads.',
+        title: Text(t('Your location during your working day')),
+        content: Text(
+          t('Iraj Core collects location data to record your working day\'s trail and where you check in at shops, even when the app is closed or not in use. It records only between Start my day and End my day, shows a notification the whole time, and your manager sees your trail. It isn\'t used for ads.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('No thanks'),
+            child: Text(t('No thanks')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Continue'),
+            child: Text(t('Continue')),
           ),
         ],
       ),
@@ -69,20 +66,20 @@ Future<bool> askForTrail(BuildContext context) async {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Location is not allowed'),
-        content: const Text(
-            "Iraj Core can't record your working day without location. Allow it in the app's settings, under Permissions."),
+        title: Text(t('Location is not allowed')),
+        content: Text(
+            t("Iraj Core can't record your working day without location. Allow it in the app's settings, under Permissions.")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Not now'),
+            child: Text(t('Not now')),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
               Geolocator.openAppSettings();
             },
-            child: const Text('Open settings'),
+            child: Text(t('Open settings')),
           ),
         ],
       ),

@@ -6,11 +6,12 @@ import '../../local/offline.dart';
 import '../../local/store.dart';
 import '../../widgets/money.dart';
 import '../../widgets/where.dart';
+import '../../l10n/lang.dart';
 
 /// Today without signal: the shops kept on the phone, and visits made here
 /// waiting to be sent.
 class OfflineToday extends StatefulWidget {
-  const OfflineToday({super.key, required this.retry});
+  OfflineToday({super.key, required this.retry});
   final VoidCallback retry;
 
   @override
@@ -36,12 +37,12 @@ class _OfflineTodayState extends State<OfflineToday> {
     return FutureBuilder(
       future: _load,
       builder: (context, snap) {
-        if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snap.hasData) return Center(child: CircularProgressIndicator());
         final (copy, visits) = snap.data!;
         if (copy == null) {
           return _NoSignal(
             text:
-                "No signal, and today's shops aren't on this phone yet. They're kept once you start your day with signal.",
+                t("No signal, and today's shops aren't on this phone yet. They're kept once you start your day with signal."),
             retry: widget.retry,
           );
         }
@@ -52,19 +53,25 @@ class _OfflineTodayState extends State<OfflineToday> {
           child: ListView(
             children: [
               Card(
-                margin: const EdgeInsets.all(16),
+                margin: EdgeInsets.all(16),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16),
                   child: Text(
-                    'No signal. Working from the shops kept on this phone for ${copy.day}. '
-                    '${waiting == 0 ? 'Nothing is waiting to be sent.' : '$waiting ${waiting == 1 ? 'visit is' : 'visits are'} waiting to be sent.'} '
-                    'Money and sales from the bag need signal.',
+                    [
+                      t('No signal. Working from the shops kept on this phone for {day}.', {'day': copy.day}),
+                      waiting == 0
+                          ? t('Nothing is waiting to be sent.')
+                          : waiting == 1
+                              ? t('1 visit is waiting to be sent.')
+                              : t('{n} visits are waiting to be sent.', {'n': waiting}),
+                      t('Money and sales from the bag need signal.'),
+                    ].join(' '),
                   ),
                 ),
               ),
               for (final beat in copy.beats) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
                   child: Text(beat.name,
                       style: Theme.of(context).textTheme.titleMedium),
                 ),
@@ -78,10 +85,10 @@ class _OfflineTodayState extends State<OfflineToday> {
                     ),
                     title: Text(shop.name),
                     subtitle: Text([
-                      if ((shop.owedPaise ?? 0) > 0) 'Owed ${money(shop.owedPaise!)}',
-                      if (shop.cashOnly) 'Cash only',
+                      if ((shop.owedPaise ?? 0) > 0) t('Owed {money}', {'money': money(shop.owedPaise!)}),
+                      if (shop.cashOnly) t('Cash only'),
                     ].join(' · ')),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: Icon(Icons.chevron_right),
                     onTap: () async {
                       await Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => OfflineVisitScreen(copy: copy, shop: shop),
@@ -99,7 +106,7 @@ class _OfflineTodayState extends State<OfflineToday> {
 }
 
 class _NoSignal extends StatelessWidget {
-  const _NoSignal({required this.text, required this.retry});
+  _NoSignal({required this.text, required this.retry});
   final String text;
   final VoidCallback retry;
 
@@ -107,13 +114,13 @@ class _NoSignal extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(text, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: retry, child: const Text('Try again')),
+            SizedBox(height: 16),
+            FilledButton(onPressed: retry, child: Text(t('Try again'))),
           ],
         ),
       ),
@@ -125,7 +132,7 @@ class _NoSignal extends StatelessWidget {
 /// or why there was none, then checked out. Kept on the phone with its own
 /// key and sent once there's signal; the server prices it then.
 class OfflineVisitScreen extends StatefulWidget {
-  const OfflineVisitScreen({super.key, required this.copy, required this.shop});
+  OfflineVisitScreen({super.key, required this.copy, required this.shop});
   final OfflineCopy copy;
   final OfflineShop shop;
 
@@ -158,12 +165,12 @@ class _OfflineVisitScreenState extends State<OfflineVisitScreen> {
       reason = await showDialog<String>(
         context: context,
         builder: (context) => SimpleDialog(
-          title: const Text('Why no order?'),
+          title: Text(t('Why no order?')),
           children: [
             for (final r in noOrderReasons.entries)
               SimpleDialogOption(
                 onPressed: () => Navigator.pop(context, r.key),
-                child: Text(r.value),
+                child: Text(t(r.value)),
               ),
           ],
         ),
@@ -173,7 +180,7 @@ class _OfflineVisitScreenState extends State<OfflineVisitScreen> {
     setState(() => _busy = true);
     final store = await LocalStore.open();
     await store.queueVisit({
-      'key': const Uuid().v4().replaceAll('-', ''),
+      'key': Uuid().v4().replaceAll('-', ''),
       'shopId': widget.shop.id,
       'startedAt': _startedAt,
       'endedAt': await store.serverNow(),
@@ -204,30 +211,30 @@ class _OfflineVisitScreenState extends State<OfflineVisitScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(shop.name)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         children: [
-          const Text('No signal: this visit is kept on the phone and sent later.'),
-          if (shop.cashOnly) const Text('Cash only until a manager approves this shop.'),
+          Text(t('No signal: this visit is kept on the phone and sent later.')),
+          if (shop.cashOnly) Text(t('Cash only until a manager approves this shop.')),
           if ((shop.owedPaise ?? 0) > 0)
-            Text('Owed ${money(shop.owedPaise!)} when the phone last had signal.'),
-          const SizedBox(height: 16),
+            Text(t('Owed {money} when the phone last had signal.', {'money': money(shop.owedPaise!)})),
+          SizedBox(height: 16),
           if (!checkedIn)
             FilledButton.icon(
               onPressed: _busy ? null : _checkIn,
-              icon: const Icon(Icons.login),
-              label: const Text('Check in'),
+              icon: Icon(Icons.login),
+              label: Text(t('Check in')),
             )
           else ...[
             for (final item in items)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(item.name),
-                subtitle: Text('${money(shop.prices[item.id]!)} a ${item.unit}'),
+                subtitle: Text(t('{money} a {unit}', {'money': money(shop.prices[item.id]!), 'unit': item.unit})),
                 trailing: SizedBox(
                   width: 80,
                   child: TextField(
                     keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                        TextInputType.numberWithOptions(decimal: true),
                     textAlign: TextAlign.end,
                     decoration:
                         InputDecoration(hintText: '0', suffixText: item.unit),
@@ -236,14 +243,14 @@ class _OfflineVisitScreenState extends State<OfflineVisitScreen> {
                   ),
                 ),
               ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (_beforeSchemes > 0)
-              Text('Order: ${money(_beforeSchemes)} before schemes.'),
-            const SizedBox(height: 8),
+              Text(t('Order: {money} before schemes.', {'money': money(_beforeSchemes)})),
+            SizedBox(height: 8),
             FilledButton.icon(
               onPressed: _busy ? null : _checkOut,
-              icon: const Icon(Icons.logout),
-              label: const Text('Check out'),
+              icon: Icon(Icons.logout),
+              label: Text(t('Check out')),
             ),
           ],
         ],
