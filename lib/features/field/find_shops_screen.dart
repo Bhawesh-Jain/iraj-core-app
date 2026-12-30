@@ -11,7 +11,7 @@ import '../../l10n/lang.dart';
 
 /// Shops by name, owner, city or phone, or those within 500 m.
 class FindShopsScreen extends ConsumerStatefulWidget {
-  FindShopsScreen({super.key});
+  const FindShopsScreen({super.key});
 
   @override
   ConsumerState<FindShopsScreen> createState() => _FindShopsScreenState();

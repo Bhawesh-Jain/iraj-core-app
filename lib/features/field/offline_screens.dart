@@ -11,7 +11,7 @@ import '../../l10n/lang.dart';
 /// Today without signal: the shops kept on the phone, and visits made here
 /// waiting to be sent.
 class OfflineToday extends StatefulWidget {
-  OfflineToday({super.key, required this.retry});
+  const OfflineToday({super.key, required this.retry});
   final VoidCallback retry;
 
   @override
@@ -106,7 +106,7 @@ class _OfflineTodayState extends State<OfflineToday> {
 }
 
 class _NoSignal extends StatelessWidget {
-  _NoSignal({required this.text, required this.retry});
+  const _NoSignal({required this.text, required this.retry});
   final String text;
   final VoidCallback retry;
 
@@ -132,7 +132,7 @@ class _NoSignal extends StatelessWidget {
 /// or why there was none, then checked out. Kept on the phone with its own
 /// key and sent once there's signal; the server prices it then.
 class OfflineVisitScreen extends StatefulWidget {
-  OfflineVisitScreen({super.key, required this.copy, required this.shop});
+  const OfflineVisitScreen({super.key, required this.copy, required this.shop});
   final OfflineCopy copy;
   final OfflineShop shop;
 

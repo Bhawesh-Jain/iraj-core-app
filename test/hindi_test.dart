@@ -9,11 +9,13 @@ import 'package:iraj_core_app/l10n/lang.dart';
 /// Hindi keeps the same {placeholders}.
 void main() {
   final used = <String>{};
-  final call = RegExp(r"""(?<![\w])t\(\s*'((?:[^'\\]|\\.)*)'|(?<![\w])t\(\s*"((?:[^"\\]|\\.)*)\"""");
+  final single = RegExp(r"(?<![\w])t\(\s*'((?:[^'\\]|\\.)*)'");
+  final dbl = RegExp(r'(?<![\w])t\(\s*"((?:[^"\\]|\\.)*)"');
   for (final f in Directory('lib').listSync(recursive: true)) {
     if (f is! File || !f.path.endsWith('.dart')) continue;
-    for (final m in call.allMatches(f.readAsStringSync())) {
-      used.add((m.group(1) ?? m.group(2)!).replaceAll(r"\'", "'"));
+    final text = f.readAsStringSync();
+    for (final m in [...single.allMatches(text), ...dbl.allMatches(text)]) {
+      used.add(m.group(1)!.replaceAll(r"\'", "'"));
     }
   }
   used

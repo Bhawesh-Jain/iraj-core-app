@@ -29,7 +29,7 @@ void showDone(BuildContext context, String message) {
 
 /// A whole screen that couldn't load, with a way to try again.
 class LoadFailed extends StatelessWidget {
-  LoadFailed({super.key, required this.error, required this.retry});
+  const LoadFailed({super.key, required this.error, required this.retry});
   final Object error;
   final VoidCallback retry;
 

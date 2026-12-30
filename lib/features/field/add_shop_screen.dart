@@ -12,7 +12,7 @@ import '../../l10n/lang.dart';
 
 /// A new shop, pinned where the phone stands, with a photo of its board.
 class AddShopScreen extends ConsumerStatefulWidget {
-  AddShopScreen({super.key});
+  const AddShopScreen({super.key});
 
   @override
   ConsumerState<AddShopScreen> createState() => _AddShopScreenState();

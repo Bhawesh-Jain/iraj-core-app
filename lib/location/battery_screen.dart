@@ -8,7 +8,7 @@ import '../l10n/lang.dart';
 /// day's trail. This walks the salesperson through allowing Iraj Core, with
 /// the steps for their phone's maker.
 class BatteryScreen extends StatefulWidget {
-  BatteryScreen({super.key});
+  const BatteryScreen({super.key});
 
   static const _seenKey = 'battery_setup_seen';
 

@@ -14,7 +14,7 @@ import '../../l10n/lang.dart';
 /// A shop: what it owes, checking in and out, and on a visit its order
 /// sheet at its own prices, selling from the bag and money collected.
 class ShopScreen extends ConsumerStatefulWidget {
-  ShopScreen({super.key, required this.shopId});
+  const ShopScreen({super.key, required this.shopId});
   final String shopId;
 
   @override
@@ -215,7 +215,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 }
 
 class _About extends StatelessWidget {
-  _About({required this.shop});
+  const _About({required this.shop});
   final ShopDetail shop;
 
   @override
@@ -265,7 +265,7 @@ class _About extends StatelessWidget {
 /// Quantities for each item at the shop's prices. The total here is before
 /// schemes; Iraj Core works out the real one and says it back.
 class _OrderSheet extends StatefulWidget {
-  _OrderSheet({required this.shop, required this.fromBag});
+  const _OrderSheet({required this.shop, required this.fromBag});
   final ShopDetail shop;
   final bool fromBag;
 
@@ -334,14 +334,14 @@ class _OrderSheetState extends State<_OrderSheet> {
 }
 
 class _Money {
-  _Money(this.paise, this.method, this.reference);
+  const _Money(this.paise, this.method, this.reference);
   final int paise;
   final String method;
   final String? reference;
 }
 
 class _CollectDialog extends StatefulWidget {
-  _CollectDialog();
+  const _CollectDialog();
 
   @override
   State<_CollectDialog> createState() => _CollectDialogState();

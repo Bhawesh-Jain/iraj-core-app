@@ -24,7 +24,7 @@ final _time = DateFormat.jm();
 /// Today: start or end the day, today's beats and shops in order, the open
 /// visit and the day's totals.
 class TodayScreen extends ConsumerWidget {
-  TodayScreen({super.key});
+  const TodayScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,7 +89,7 @@ class TodayScreen extends ConsumerWidget {
             padding: EdgeInsets.only(bottom: 32),
             children: [
               _DayCard(day: day),
-              _WaitingVisits(),
+              const _WaitingVisits(),
               if (day.openVisit != null) _OpenVisitCard(visit: day.openVisit!),
               _Totals(day: day),
               for (final beat in day.beats) ...[
@@ -117,7 +117,7 @@ class TodayScreen extends ConsumerWidget {
 }
 
 class _DayCard extends ConsumerStatefulWidget {
-  _DayCard({required this.day});
+  const _DayCard({required this.day});
   final Today day;
 
   @override
@@ -271,7 +271,7 @@ class _DayCardState extends ConsumerState<_DayCard> {
 /// Visits made without signal that the server refused, with why, until
 /// they're thrown away; and how many still wait for signal.
 class _WaitingVisits extends StatefulWidget {
-  _WaitingVisits();
+  const _WaitingVisits();
 
   @override
   State<_WaitingVisits> createState() => _WaitingVisitsState();
@@ -323,7 +323,7 @@ class _WaitingVisitsState extends State<_WaitingVisits> {
 }
 
 class _OpenVisitCard extends StatelessWidget {
-  _OpenVisitCard({required this.visit});
+  const _OpenVisitCard({required this.visit});
   final OpenVisit visit;
 
   @override
@@ -345,7 +345,7 @@ class _OpenVisitCard extends StatelessWidget {
 }
 
 class _Totals extends StatelessWidget {
-  _Totals({required this.day});
+  const _Totals({required this.day});
   final Today day;
 
   @override
@@ -381,7 +381,7 @@ class _Totals extends StatelessWidget {
 }
 
 class _Figure extends StatelessWidget {
-  _Figure(this.label, this.value);
+  const _Figure(this.label, this.value);
   final String label;
   final String value;
 
@@ -398,7 +398,7 @@ class _Figure extends StatelessWidget {
 }
 
 class _ShopTile extends StatelessWidget {
-  _ShopTile({required this.shop});
+  const _ShopTile({required this.shop});
   final ShopCard shop;
 
   @override

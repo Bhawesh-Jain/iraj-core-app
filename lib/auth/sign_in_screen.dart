@@ -7,7 +7,7 @@ import '../l10n/lang.dart';
 
 /// Email or mobile with a password, or an emailed six-digit code, as the web.
 class SignInScreen extends ConsumerStatefulWidget {
-  SignInScreen({super.key});
+  const SignInScreen({super.key});
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();

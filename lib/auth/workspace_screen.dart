@@ -6,7 +6,7 @@ import '../l10n/lang.dart';
 
 /// Shown only when the person is in more than one workspace.
 class WorkspaceScreen extends ConsumerWidget {
-  WorkspaceScreen({super.key});
+  const WorkspaceScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
