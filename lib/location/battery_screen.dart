@@ -1,4 +1,3 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -114,8 +113,7 @@ class _BatteryScreenState extends State<BatteryScreen> {
             ),
           const SizedBox(height: 8),
           OutlinedButton(
-            onPressed: () =>
-                AppSettings.openAppSettings(type: AppSettingsType.settings),
+            onPressed: openAppSettings,
             child: const Text("Open Iraj Core's settings"),
           ),
           const SizedBox(height: 24),
