@@ -2,6 +2,22 @@
 // To be read over by a Hindi-speaking salesperson before release.
 
 const hi = <String, String>{
+  'My trail':
+      'मेरा रास्ता',
+  'Today wasn\'t started, so nothing was recorded.':
+      'आज दिन शुरू नहीं हुआ, इसलिए कुछ रिकॉर्ड नहीं हुआ।',
+  'Started {time}, still recording.':
+      '{time} पर शुरू हुआ, अभी रिकॉर्ड हो रहा है।',
+  'Started {from}, ended {to}.':
+      '{from} पर शुरू हुआ, {to} पर खत्म हुआ।',
+  '{km} km, {n} visits.':
+      '{km} किमी, {n} विज़िट।',
+  'No points recorded yet.':
+      'अभी तक कोई जगह रिकॉर्ड नहीं हुई।',
+  'Off-site':
+      'दुकान से दूर',
+  'See my trail':
+      'मेरा रास्ता देखें',
   '1 visit is waiting to be sent.':
       '1 विज़िट भेजी जानी बाकी है।',
   '1 visit made without signal, being sent.':

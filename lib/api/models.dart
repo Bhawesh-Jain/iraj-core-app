@@ -233,3 +233,41 @@ const collectionMethods = <String, String>{
   'CHEQUE': 'Cheque',
   'BANK_TRANSFER': 'Bank transfer',
 };
+
+/// The person's own day: where the phone was, and the shops checked in at.
+class MyTrail {
+  MyTrail.fromJson(Json j)
+      : startedAt = _time((j['workingDay'] as Json?)?['startedAt']),
+        endedAt = _time((j['workingDay'] as Json?)?['endedAt']),
+        metres = _int(j['metres']),
+        steadyWithinM = _int(j['steadyWithinM']),
+        points = [
+          for (final p in _list(j['points']))
+            (
+              at: DateTime.parse(p['at'] as String),
+              place: Place((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble()),
+              accuracyM: (p['accuracyM'] as num?)?.toDouble(),
+            ),
+        ],
+        stops = [
+          for (final s in _list(j['stops']))
+            (
+              shopName: s['shopName'] as String,
+              at: DateTime.parse(s['at'] as String),
+              place: Place.from(s['place']),
+              offSite: s['offSite'] as bool? ?? false,
+            ),
+        ];
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+  final int metres;
+  final int steadyWithinM;
+  final List<({DateTime at, Place place, double? accuracyM})> points;
+  final List<({String shopName, DateTime at, Place? place, bool offSite})> stops;
+
+  /// The points sure enough to draw, as the web draws them.
+  List<Place> get steady => [
+        for (final p in points)
+          if ((p.accuracyM ?? 0) <= steadyWithinM) p.place,
+      ];
+}

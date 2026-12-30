@@ -14,6 +14,7 @@ import '../../widgets/money.dart';
 import '../../widgets/where.dart';
 import 'add_shop_screen.dart';
 import 'find_shops_screen.dart';
+import 'my_trail_screen.dart';
 import 'offline_screens.dart';
 import 'providers.dart';
 import 'shop_screen.dart';
@@ -52,6 +53,10 @@ class TodayScreen extends ConsumerWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => BatteryScreen()),
                 );
+              } else if (choice == 'trail') {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MyTrailScreen()),
+                );
               } else if (choice == 'language') {
                 Lang.choose(Lang.code.value == 'hi' ? 'en' : 'hi');
               } else if (choice == 'switch') {
@@ -62,6 +67,7 @@ class TodayScreen extends ConsumerWidget {
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'add', child: Text(t('Add a shop here'))),
+              PopupMenuItem(value: 'trail', child: Text(t('See my trail'))),
               PopupMenuItem(
                   value: 'battery', child: Text(t('Keep recording with the screen off'))),
               if ((session?.me?.workspaces.length ?? 0) > 1)

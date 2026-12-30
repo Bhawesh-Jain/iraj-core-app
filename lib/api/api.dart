@@ -195,6 +195,10 @@ class FieldApi {
     return answer['number'] as String;
   }
 
+  /// The person's own trail on [day] ("YYYY-MM-DD"), today when null.
+  Future<MyTrail> myTrail([String? day]) async => MyTrail.fromJson(
+      await _send('GET', '/day/trail', query: {if (day != null) 'date': day}));
+
   /// Where the phone was, up to 500 points; the server keeps only those
   /// inside the started day, and a point sent twice once.
   Future<({int kept, int refused})> sendPoints(List<Json> points) async {
