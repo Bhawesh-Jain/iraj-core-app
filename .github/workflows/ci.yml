@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      # A release APK against UAT, for trying on a phone. Signed with the
+      # debug key until the upload key is in the repository's secrets.
+      - run: >
+          flutter build apk --release
+          --dart-define=API_BASE=${{ vars.API_BASE || 'https://app.irajcore.com/api' }}
+          --dart-define=APP_VERSION=0.1.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iraj-core-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
