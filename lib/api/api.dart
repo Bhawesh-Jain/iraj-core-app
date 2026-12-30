@@ -195,6 +195,38 @@ class FieldApi {
     return answer['number'] as String;
   }
 
+  /// Where the phone was, up to 500 points; the server keeps only those
+  /// inside the started day, and a point sent twice once.
+  Future<({int kept, int refused})> sendPoints(List<Json> points) async {
+    final answer = await _send('POST', '/day/points', body: {'points': points});
+    return (
+      kept: (answer['kept'] as num).toInt(),
+      refused: (answer['refused'] as num).toInt(),
+    );
+  }
+
+  /// Today's beats, prices and schemes to keep for no signal, with the
+  /// server's clock.
+  Future<({Json copy, int now})> offlineCopy() async {
+    final answer = await _send('GET', '/offline');
+    return (copy: answer['copy'] as Json, now: (answer['now'] as num).toInt());
+  }
+
+  /// Visits made without signal; each comes back taken, there (sent before)
+  /// or refused, with why.
+  Future<List<({String key, String state, String? why})>> sendOfflineVisits(
+      List<Json> visits) async {
+    final answer = await _send('POST', '/offline-visits', body: {'visits': visits});
+    return [
+      for (final r in ((answer['results'] as List?) ?? const []).cast<Json>())
+        (
+          key: r['key'] as String,
+          state: r['state'] as String,
+          why: r['why'] as String?,
+        ),
+    ];
+  }
+
   Future<({String receiptNumber, int leftPaise})> collect(
     String shopId,
     String? visitId, {

@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../api/api_error.dart';
 import '../../api/models.dart';
 import '../../auth/session.dart';
+import '../../local/store.dart';
+import '../../location/battery_screen.dart';
+import '../../location/permissions.dart';
+import '../../location/trail.dart';
 import '../../widgets/errors.dart';
 import '../../widgets/money.dart';
 import '../../widgets/where.dart';
 import 'add_shop_screen.dart';
 import 'find_shops_screen.dart';
+import 'offline_screens.dart';
 import 'providers.dart';
 import 'shop_screen.dart';
 
@@ -41,6 +47,10 @@ class TodayScreen extends ConsumerWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AddShopScreen()),
                 );
+              } else if (choice == 'battery') {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BatteryScreen()),
+                );
               } else if (choice == 'switch') {
                 session.switchWorkspace();
               } else if (choice == 'out') {
@@ -49,6 +59,8 @@ class TodayScreen extends ConsumerWidget {
             },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'add', child: Text('Add a shop here')),
+              const PopupMenuItem(
+                  value: 'battery', child: Text('Keep recording with the screen off')),
               if ((session?.me?.workspaces.length ?? 0) > 1)
                 const PopupMenuItem(value: 'switch', child: Text('Switch workspace')),
               const PopupMenuItem(value: 'out', child: Text('Sign out')),
@@ -58,16 +70,19 @@ class TodayScreen extends ConsumerWidget {
       ),
       body: today.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => LoadFailed(
-          error: e,
-          retry: () => ref.invalidate(todayProvider),
-        ),
+        error: (e, _) => ApiError.from(e).noSignal
+            ? OfflineToday(retry: () => ref.invalidate(todayProvider))
+            : LoadFailed(
+                error: e,
+                retry: () => ref.invalidate(todayProvider),
+              ),
         data: (day) => RefreshIndicator(
           onRefresh: () => ref.refresh(todayProvider.future),
           child: ListView(
             padding: const EdgeInsets.only(bottom: 32),
             children: [
               _DayCard(day: day),
+              const _WaitingVisits(),
               if (day.openVisit != null) _OpenVisitCard(visit: day.openVisit!),
               _Totals(day: day),
               for (final beat in day.beats) ...[
@@ -129,12 +144,19 @@ class _DayCardState extends ConsumerState<_DayCard> {
           false;
       if (!accept) return;
     }
+    if (!mounted) return;
+    final located = await askForTrail(context);
+    if (!located && mounted) {
+      showDone(context,
+          'Your day starts without your trail. Allow location to record it.');
+    }
     setState(() => _busy = true);
     try {
-      await ref
-          .read(fieldApiProvider)
-          .startDay(acceptNotice: accept, pin: await whereNow());
+      final api = ref.read(fieldApiProvider);
+      await api.startDay(acceptNotice: accept, pin: await whereNow());
+      if (located) await Trail.instance.start(api);
       ref.invalidate(todayProvider);
+      if (located && mounted) await BatteryScreen.showOnce(context);
     } catch (e) {
       if (mounted) showError(context, ref, e);
     } finally {
@@ -163,7 +185,10 @@ class _DayCardState extends ConsumerState<_DayCard> {
     if (sure != true) return;
     setState(() => _busy = true);
     try {
+      // The day's last points go before the day ends, so they're kept.
+      await Trail.instance.send();
       await ref.read(fieldApiProvider).endDay();
+      await Trail.instance.stop();
       ref.invalidate(todayProvider);
     } catch (e) {
       if (mounted) showError(context, ref, e);
@@ -192,13 +217,100 @@ class _DayCardState extends ConsumerState<_DayCard> {
       margin: const EdgeInsets.all(16),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(text)),
-            if (action != null) action,
+            Row(
+              children: [
+                Expanded(child: Text(text)),
+                if (action != null) action,
+              ],
+            ),
+            if (day.started) ...[
+              const SizedBox(height: 8),
+              ListenableBuilder(
+                listenable: Trail.instance,
+                builder: (context, _) => Trail.instance.recording
+                    ? const Row(
+                        children: [
+                          Icon(Icons.location_on, size: 18),
+                          SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                                'Recording your location for your working day.'),
+                          ),
+                        ],
+                      )
+                    : TextButton.icon(
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                        onPressed: _busy ? null : _resume,
+                        icon: const Icon(Icons.location_off, size: 18),
+                        label: const Text('Your trail is not recording. Turn it on'),
+                      ),
+              ),
+            ],
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _resume() async {
+    if (!await askForTrail(context)) return;
+    await Trail.instance.start(ref.read(fieldApiProvider));
+  }
+}
+
+/// Visits made without signal that the server refused, with why, until
+/// they're thrown away; and how many still wait for signal.
+class _WaitingVisits extends StatefulWidget {
+  const _WaitingVisits();
+
+  @override
+  State<_WaitingVisits> createState() => _WaitingVisitsState();
+}
+
+class _WaitingVisitsState extends State<_WaitingVisits> {
+  late Future<List<QueuedVisit>> _visits = _read();
+
+  Future<List<QueuedVisit>> _read() async => (await LocalStore.open()).visits();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _visits,
+      builder: (context, snap) {
+        final visits = snap.data ?? const <QueuedVisit>[];
+        if (visits.isEmpty) return const SizedBox.shrink();
+        final waiting = visits.where((v) => v.state == 'waiting').length;
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (waiting > 0)
+                ListTile(
+                  leading: const Icon(Icons.cloud_upload_outlined),
+                  title: Text(
+                      '$waiting ${waiting == 1 ? 'visit' : 'visits'} made without signal, being sent.'),
+                ),
+              for (final v in visits.where((v) => v.state == 'refused'))
+                ListTile(
+                  leading: const Icon(Icons.error_outline),
+                  title: Text("${v.shopName}: not taken"),
+                  subtitle: Text(v.why ?? 'Iraj Core refused this visit.'),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      await (await LocalStore.open()).forgetVisit(v.key);
+                      setState(() => _visits = _read());
+                    },
+                    child: const Text('Throw away'),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -7,11 +7,16 @@ and out, orders, sales from the bag and money collected. The plan is in the
 
 ## Phases
 
-* **Phase 1 (now):** sign-in (password or emailed code), the workspace
+* **Phase 1 (built):** sign-in (password or emailed code), the workspace
   picker, Today, finding and adding shops with a photo, a shop's order sheet,
   visits, orders, sales from the bag and collections, all with signal.
-* **Phase 2:** the trail with the screen off (a location foreground service),
-  battery setup per phone maker, working without signal.
+* **Phase 2 (now):** the trail with the screen off (geolocator's location
+  foreground service, a point about every five minutes, kept in the phone's
+  SQLite store and sent in batches of up to 500), the location disclosure
+  Google Play asks for, battery setup per phone maker, and today's shops,
+  visits and orders without signal (sent by each visit's own key). Money and
+  sales from the bag still need signal, as on the web. Swiping the app away
+  stops the trail until it's opened again.
 * **Phase 3:** a field test by direct install, then the Play Store.
 
 ## Running it

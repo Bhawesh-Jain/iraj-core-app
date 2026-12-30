@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api/api.dart';
 import '../api/api_error.dart';
 import '../api/models.dart';
+import '../local/store.dart';
+import '../location/trail.dart';
 
 /// The one client, carrying this phone's token once signed in.
 final apiProvider = Provider<Api>((ref) => Api());
@@ -103,6 +105,9 @@ class SessionNotifier extends AsyncNotifier<Session> {
   }
 
   Future<void> _forget() async {
+    // Nothing of this person stays on the phone, and nothing more is recorded.
+    await Trail.instance.stop();
+    await (await LocalStore.open()).wipe();
     await _secure.delete(key: _tokenKey);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_slugKey);
