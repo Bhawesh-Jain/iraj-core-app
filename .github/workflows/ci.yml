@@ -11,6 +11,8 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -38,3 +40,16 @@ jobs:
           name: iraj-core-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+      # The newest build from main as one file to install, at Releases ›
+      # Latest build (a pre-release that each push to main replaces).
+      - name: Publish the latest build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk iraj-core.apk
+          gh release delete latest-build --yes --cleanup-tag || true
+          gh release create latest-build iraj-core.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Latest build" \
+            --notes "The newest build from main ($GITHUB_SHA), for trying on a phone. Signed with the debug key: uninstall it before installing a signed release."
