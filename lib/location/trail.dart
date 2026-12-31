@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../api/api.dart';
+import '../local/offline.dart';
 import '../local/store.dart';
 import '../l10n/lang.dart';
 
@@ -54,7 +55,19 @@ class Trail extends ChangeNotifier {
         stop();
       },
     );
-    _sender = Timer.periodic(every, (_) => send());
+    // Every five minutes: points, and visits made without signal, go once
+    // there's signal again, with the app open or the screen off.
+    _sender = Timer.periodic(every, (_) async {
+      await send();
+      final api = _api;
+      if (api != null) {
+        try {
+          await OfflineSync.sendVisits(api);
+        } catch (_) {
+          // Still no signal: next time.
+        }
+      }
+    });
     notifyListeners();
   }
 
