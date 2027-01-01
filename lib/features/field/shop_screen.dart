@@ -153,7 +153,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final elsewhere = open != null && !here;
     return Scaffold(
       appBar: AppBar(
-        title: Text(detail.value?.shop.name ?? t('Shop')),
+        title: Text(t('Shop')),
         actions: [
           IconButton(
             tooltip: t('Add a photo'),
@@ -334,16 +334,15 @@ class _About extends StatelessWidget {
             Text(t('Cash only until a manager approves this shop.'),
                 style: theme.textTheme.bodySmall),
           ],
-          if (dues != null && dues.totalPaise > 0) ...[
+          if (dues != null && dues.over60Paise > 0) ...[
             const SizedBox(height: 10),
             Text(
-              dues.over60Paise > 0
-                  ? t('Owes {money}, {old} of it over 60 days.', {
-                      'money': money(dues.totalPaise),
-                      'old': money(dues.over60Paise),
-                    })
-                  : t('Owes {money}.', {'money': money(dues.totalPaise)}),
-              style: theme.textTheme.bodySmall,
+              t('Owes {money}, {old} of it over 60 days.', {
+                'money': money(dues.totalPaise),
+                'old': money(dues.over60Paise),
+              }),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: context.iraj.destructive),
             ),
           ],
           if (shop.schemes.isNotEmpty) ...[

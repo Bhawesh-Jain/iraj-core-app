@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -184,6 +185,9 @@ Future<void> _shot(
 
 void main() {
   setUpAll(_fonts);
+  // Real shadows, as on a phone.
+  setUp(() => debugDisableShadows = false);
+  tearDown(() => debugDisableShadows = true);
   tearDown(() => Lang.code.value = 'en');
 
   testWidgets('sign in', (t) => _shot(t, 'sign_in', const SignInScreen()));

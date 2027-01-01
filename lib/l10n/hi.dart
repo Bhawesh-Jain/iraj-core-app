@@ -388,4 +388,6 @@ const hi = <String, String>{
       'इराज टेक्नोलॉजीज़ द्वारा',
   '{done} of {all} visited':
       '{all} में से {done} विज़िट हुईं',
+  '{done} of your {target} target':
+      '{target} के लक्ष्य में से {done}',
 };

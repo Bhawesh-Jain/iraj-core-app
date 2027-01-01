@@ -23,9 +23,9 @@ class BrandMark extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.28),
         boxShadow: [
           BoxShadow(
-            color: c.brandTo.withValues(alpha: 0.35),
-            blurRadius: size * 0.4,
-            offset: Offset(0, size * 0.12),
+            color: c.brandTo.withValues(alpha: 0.25),
+            blurRadius: size * 0.35,
+            offset: Offset(0, size * 0.06),
           ),
         ],
       ),
@@ -139,9 +139,9 @@ class BrandButton extends StatelessWidget {
           boxShadow: enabled
               ? [
                   BoxShadow(
-                    color: c.brandTo.withValues(alpha: 0.3),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
+                    color: c.brandTo.withValues(alpha: 0.22),
+                    blurRadius: 12,
+                    offset: const Offset(0, 3),
                   ),
                 ]
               : null,
@@ -256,24 +256,32 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Panel(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Row(
         children: [
           IconBadge(icon,
-              size: 36, background: tint, foreground: tintForeground),
-          const SizedBox(height: 12),
-          Text(label, style: theme.textTheme.labelMedium),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 20,
-              ),
+              size: 38, background: tint, foreground: tintForeground),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 19,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -160,7 +160,7 @@ class _Header extends ConsumerWidget {
                   ),
                   const SizedBox(height: 22),
                   Text(
-                    _dateLine.format(DateTime.now()),
+                    DateFormat('EEEE, d MMMM', Lang.code.value).format(DateTime.now()),
                     style: theme.textTheme.labelMedium
                         ?.copyWith(color: c.inkForeground),
                   ),
@@ -184,7 +184,6 @@ class _Header extends ConsumerWidget {
   }
 }
 
-final _dateLine = DateFormat('EEEE, d MMMM');
 
 /// A small "Recording" mark while the trail records.
 class _RecordingDot extends StatelessWidget {
@@ -659,7 +658,7 @@ class _Totals extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    t('This month: {done} of {target}', {
+                    t('{done} of your {target} target', {
                       'done': money(day.achievedPaise ?? 0),
                       'target': money(target),
                     }),

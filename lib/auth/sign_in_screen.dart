@@ -101,7 +101,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-                const BrandMark(size: 56),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: BrandMark(size: 56),
+                ),
                 const SizedBox(height: 20),
                 const Wordmark(size: 30, color: Colors.white),
                 const SizedBox(height: 8),
