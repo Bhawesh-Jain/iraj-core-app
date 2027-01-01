@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth/session.dart';
 import 'auth/sign_in_screen.dart';
 import 'auth/workspace_screen.dart';
-import 'features/field/today_screen.dart';
+import 'home_shell.dart';
 import 'l10n/lang.dart';
+import 'ui/kit.dart';
+import 'ui/theme.dart';
 import 'widgets/errors.dart';
 
 Future<void> main() async {
@@ -33,17 +35,16 @@ class IrajCoreApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE9732C)),
-          useMaterial3: true,
-        ),
+        theme: irajTheme(Brightness.light),
+        darkTheme: irajTheme(Brightness.dark),
+        themeMode: ThemeMode.system,
         home: const _Home(),
       ),
     );
   }
 }
 
-/// Signed out → sign in; more than one workspace → choose; then Today.
+/// Signed out → sign in; more than one workspace → choose; then the app.
 class _Home extends ConsumerWidget {
   const _Home();
 
@@ -51,15 +52,14 @@ class _Home extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     return session.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: Center(child: BrandMark(size: 64))),
       error: (e, _) => Scaffold(
         body: LoadFailed(error: e, retry: () => ref.invalidate(sessionProvider)),
       ),
       data: (s) {
         if (!s.signedIn) return const SignInScreen();
         if (s.slug == null) return const WorkspaceScreen();
-        return const TodayScreen();
+        return const HomeShell();
       },
     );
   }

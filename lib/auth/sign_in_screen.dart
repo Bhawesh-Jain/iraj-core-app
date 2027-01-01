@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../ui/kit.dart';
+import '../ui/tokens.dart';
 import '../widgets/errors.dart';
 import 'session.dart';
 import '../l10n/lang.dart';
@@ -61,62 +63,140 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final askSecret = !_byCode || _codeSent;
+    final c = context.iraj;
+    final theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.all(24),
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () =>
-                    Lang.choose(Lang.code.value == 'hi' ? 'en' : 'hi'),
-                child: Text(Lang.code.value == 'hi' ? 'English' : 'हिंदी'),
+      backgroundColor: c.ink,
+      body: Stack(
+        children: [
+          // A soft orange glow behind the mark, as on the website's sign-in.
+          Positioned(
+            top: -120,
+            right: -80,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  c.brandTo.withValues(alpha: 0.45),
+                  c.brandTo.withValues(alpha: 0),
+                ]),
               ),
             ),
-            SizedBox(height: 32),
-            Text(t('Iraj Core'), style: Theme.of(context).textTheme.headlineMedium),
-            SizedBox(height: 8),
-            Text(t('Sign in with the account you use on the web.')),
-            SizedBox(height: 24),
-            TextField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              decoration: InputDecoration(
-                labelText: t('Email or mobile number'),
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: 16),
-            if (askSecret)
-              TextField(
-                controller: _secret,
-                obscureText: !_byCode,
-                keyboardType:
-                    _byCode ? TextInputType.number : TextInputType.visiblePassword,
-                decoration: InputDecoration(
-                  labelText: _byCode ? t('The 6-digit code') : t('Password'),
-                  border: OutlineInputBorder(),
+          ),
+          SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                    onPressed: () =>
+                        Lang.choose(Lang.code.value == 'hi' ? 'en' : 'hi'),
+                    icon: const Icon(Icons.translate_rounded, size: 18),
+                    label:
+                        Text(Lang.code.value == 'hi' ? 'English' : 'हिंदी'),
+                  ),
                 ),
-              ),
-            SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy ? null : (askSecret ? _signIn : _sendCode),
-              child: Text(askSecret ? t('Sign in') : t('Email me a code')),
+                const SizedBox(height: 28),
+                const BrandMark(size: 56),
+                const SizedBox(height: 20),
+                const Wordmark(size: 30, color: Colors.white),
+                const SizedBox(height: 8),
+                Text(
+                  t('Your field sales day, in your pocket.'),
+                  style: theme.textTheme.bodyLarge
+                      ?.copyWith(color: c.inkForeground),
+                ),
+                const SizedBox(height: 32),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    borderRadius: BorderRadius.circular(Radii.xl),
+                    boxShadow: Shadows.md,
+                  ),
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(t('Sign in'), style: theme.textTheme.titleLarge),
+                        const SizedBox(height: 4),
+                        Text(
+                          t('Sign in with the account you use on the web.'),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 20),
+                        TextField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: InputDecoration(
+                            labelText: t('Email or mobile number'),
+                            prefixIcon: const Icon(Icons.person_outline_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        if (askSecret) ...[
+                          TextField(
+                            controller: _secret,
+                            obscureText: !_byCode,
+                            autofillHints: _byCode
+                                ? const [AutofillHints.oneTimeCode]
+                                : const [AutofillHints.password],
+                            keyboardType: _byCode
+                                ? TextInputType.number
+                                : TextInputType.visiblePassword,
+                            decoration: InputDecoration(
+                              labelText: _byCode
+                                  ? t('The 6-digit code')
+                                  : t('Password'),
+                              prefixIcon: Icon(_byCode
+                                  ? Icons.pin_outlined
+                                  : Icons.lock_outline_rounded),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                        ] else
+                          const SizedBox(height: 6),
+                        BrandButton(
+                          label: askSecret ? t('Sign in') : t('Email me a code'),
+                          icon: askSecret
+                              ? Icons.arrow_forward_rounded
+                              : Icons.mail_outline_rounded,
+                          busy: _busy,
+                          onPressed: askSecret ? _signIn : _sendCode,
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => setState(() {
+                                    _byCode = !_byCode;
+                                    _codeSent = false;
+                                    _secret.clear();
+                                  }),
+                          child: Text(_byCode
+                              ? t('Use my password')
+                              : t('Sign in with a code instead')),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  t('by Iraj Technologies'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: c.inkForeground.withValues(alpha: 0.7)),
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                        _byCode = !_byCode;
-                        _codeSent = false;
-                        _secret.clear();
-                      }),
-              child: Text(_byCode ? t('Use my password') : t('Sign in with a code instead')),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

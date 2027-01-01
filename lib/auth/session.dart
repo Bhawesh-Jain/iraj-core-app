@@ -13,15 +13,19 @@ final apiProvider = Provider<Api>((ref) => Api());
 
 /// Who is signed in on this phone and which workspace they work in.
 class Session {
-  const Session({this.token, this.slug, this.me});
+  const Session({this.token, this.slug, this.me, this.workspaces = const []});
   final String? token;
   final String? slug;
   final Me? me;
 
+  /// The workspaces the app has something for: Field Sales is on there and
+  /// the person sells. Others they're a member of aren't listed.
+  final List<Workspace> workspaces;
+
   bool get signedIn => token != null;
 
   Workspace? get workspace {
-    for (final w in me?.workspaces ?? const <Workspace>[]) {
+    for (final w in workspaces) {
       if (w.slug == slug) return w;
     }
     return null;
@@ -47,7 +51,7 @@ class SessionNotifier extends AsyncNotifier<Session> {
     final prefs = await SharedPreferences.getInstance();
     final slug = prefs.getString(_slugKey);
     try {
-      return _choose(token, await _api.me(), slug);
+      return await _choose(token, await _api.me(), slug);
     } on ApiError catch (e) {
       if (e.signedOut) {
         await _forget();
@@ -58,34 +62,59 @@ class SessionNotifier extends AsyncNotifier<Session> {
     }
   }
 
-  Session _choose(String token, Me me, String? slug) {
-    final open = me.workspaces.where((w) => w.available).toList();
+  Future<Session> _choose(String token, Me me, String? slug) async {
+    final open = await _relevant(me);
     final kept = open.any((w) => w.slug == slug) ? slug : null;
     return Session(
       token: token,
       me: me,
+      workspaces: open,
       slug: kept ?? (open.length == 1 ? open.first.slug : null),
     );
+  }
+
+  /// The open workspaces where the person does field sales. A server that
+  /// doesn't say yet is asked for each workspace's Field Sales day: one
+  /// without Field Sales answers not found.
+  Future<List<Workspace>> _relevant(Me me) async {
+    final open = me.workspaces.where((w) => w.available).toList();
+    final keep = await Future.wait(open.map((w) async {
+      final uses = w.uses;
+      if (uses != null) return uses.contains('field');
+      try {
+        await _api.field(w.slug).today();
+        return true;
+      } on ApiError catch (e) {
+        return e.status != 404 && e.status != 403;
+      }
+    }));
+    return [
+      for (var i = 0; i < open.length; i++)
+        if (keep[i]) open[i],
+    ];
   }
 
   Future<void> signedIn(String token) async {
     await _secure.write(key: _tokenKey, value: token);
     _api.token = token;
     final prefs = await SharedPreferences.getInstance();
-    state = AsyncData(_choose(token, await _api.me(), prefs.getString(_slugKey)));
+    state = AsyncData(
+        await _choose(token, await _api.me(), prefs.getString(_slugKey)));
   }
 
   Future<void> pickWorkspace(String slug) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_slugKey, slug);
     final now = state.value ?? const Session();
-    state = AsyncData(Session(token: now.token, me: now.me, slug: slug));
+    state = AsyncData(Session(
+        token: now.token, me: now.me, workspaces: now.workspaces, slug: slug));
   }
 
   /// Back to the workspace list, to switch.
   void switchWorkspace() {
     final now = state.value ?? const Session();
-    state = AsyncData(Session(token: now.token, me: now.me));
+    state = AsyncData(
+        Session(token: now.token, me: now.me, workspaces: now.workspaces));
   }
 
   Future<void> signOut() async {

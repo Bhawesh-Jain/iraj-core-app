@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api.dart';
 import '../../api/models.dart';
+import '../../ui/kit.dart';
+import '../../ui/tokens.dart';
 import '../../widgets/errors.dart';
 import '../../widgets/money.dart';
 import '../../widgets/where.dart';
@@ -167,43 +169,69 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           retry: () => ref.invalidate(shopProvider(widget.shopId)),
         ),
         data: (shop) => ListView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
-            _About(shop: shop),
-            SizedBox(height: 16),
+            _About(shop: shop, here: here),
+            const SizedBox(height: 16),
             if (elsewhere)
-              Text(t('You are checked in at {shop}. Check out there first.', {'shop': open.shopName}))
+              Panel(
+                color: context.iraj.warningSoft,
+                borderColor: context.iraj.warning.withValues(alpha: 0.35),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded,
+                        color: context.iraj.warning),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(t(
+                          'You are checked in at {shop}. Check out there first.',
+                          {'shop': open.shopName})),
+                    ),
+                  ],
+                ),
+              )
             else if (!here)
-              FilledButton.icon(
-                onPressed: _busy ? null : _checkIn,
-                icon: Icon(Icons.login),
-                label: Text(t('Check in')),
+              BrandButton(
+                label: t('Check in'),
+                icon: Icons.login_rounded,
+                busy: _busy,
+                onPressed: _checkIn,
               )
             else ...[
-              FilledButton.icon(
-                onPressed: _busy
-                    ? null
-                    : () => _order(shop, open.id, fromBag: false),
-                icon: Icon(Icons.receipt_long),
-                label: Text(t('Take an order')),
+              GridView.count(
+                crossAxisCount: 3,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.92,
+                children: [
+                  ActionTile(
+                    icon: Icons.receipt_long_rounded,
+                    label: t('Take an order'),
+                    primary: true,
+                    onTap: _busy
+                        ? null
+                        : () => _order(shop, open.id, fromBag: false),
+                  ),
+                  ActionTile(
+                    icon: Icons.shopping_bag_rounded,
+                    label: t('Sell from my bag'),
+                    onTap: _busy
+                        ? null
+                        : () => _order(shop, open.id, fromBag: true),
+                  ),
+                  ActionTile(
+                    icon: Icons.currency_rupee_rounded,
+                    label: t('Collect money'),
+                    onTap: _busy ? null : () => _collect(open.id),
+                  ),
+                ],
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 16),
               OutlinedButton.icon(
-                onPressed:
-                    _busy ? null : () => _order(shop, open.id, fromBag: true),
-                icon: Icon(Icons.shopping_bag_outlined),
-                label: Text(t('Sell from my bag')),
-              ),
-              SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : () => _collect(open.id),
-                icon: Icon(Icons.currency_rupee),
-                label: Text(t('Collect money')),
-              ),
-              SizedBox(height: 24),
-              TextButton.icon(
                 onPressed: _busy ? null : () => _checkOut(open.id),
-                icon: Icon(Icons.logout),
+                icon: const Icon(Icons.logout_rounded),
                 label: Text(t('Check out')),
               ),
             ],
@@ -215,48 +243,119 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 }
 
 class _About extends StatelessWidget {
-  const _About({required this.shop});
+  const _About({required this.shop, required this.here});
   final ShopDetail shop;
+  final bool here;
 
   @override
   Widget build(BuildContext context) {
     final s = shop.shop;
     final dues = shop.dues;
     final phone = s.phone;
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              [t(shopKinds[s.kind] ?? s.kind), if (s.beat != null) s.beat!]
-                  .join(' · '),
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            if (s.ownerName != null) Text(s.ownerName!),
-            if (phone != null)
-              TextButton.icon(
-                style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
-                icon: Icon(Icons.call, size: 18),
-                label: Text(phone),
+    final c = context.iraj;
+    final theme = Theme.of(context);
+    return Panel(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Initials(s.name, size: 52),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s.name, style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        t(shopKinds[s.kind] ?? s.kind),
+                        if (s.beat != null) s.beat!,
+                      ].join(' · '),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-            if (shop.cashOnly)
-              Text(t('Cash only until a manager approves this shop.')),
-            if (dues != null && dues.totalPaise > 0)
-              Text(
-                dues.over60Paise > 0
-                    ? t('Owes {money}, {old} of it over 60 days.', {'money': money(dues.totalPaise), 'old': money(dues.over60Paise)})
-                    : t('Owes {money}.', {'money': money(dues.totalPaise)}),
-              ),
-            if (shop.schemes.isNotEmpty) ...[
-              SizedBox(height: 8),
-              Text(t('Schemes'), style: Theme.of(context).textTheme.labelLarge),
-              for (final scheme in shop.schemes) Text(scheme.name),
             ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              if (here)
+                Pill(t('Checked in'),
+                    tone: Tone.success, icon: Icons.check_rounded),
+              if (shop.cashOnly) Pill(t('Cash only')),
+              if (dues != null && dues.totalPaise > 0)
+                Pill(t('Owes {money}', {'money': money(dues.totalPaise)}),
+                    tone: dues.over60Paise > 0 ? Tone.danger : Tone.warning),
+            ],
+          ),
+          if (s.ownerName != null || phone != null) ...[
+            const SizedBox(height: 14),
+            const Divider(),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(Icons.person_outline_rounded,
+                    size: 18, color: c.mutedForeground),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(s.ownerName ?? '',
+                      style: theme.textTheme.bodyMedium),
+                ),
+                if (phone != null)
+                  FilledButton.tonalIcon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: c.successSoft,
+                      foregroundColor: c.success,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                    ),
+                    onPressed: () =>
+                        launchUrl(Uri(scheme: 'tel', path: phone)),
+                    icon: const Icon(Icons.call_rounded, size: 18),
+                    label: Text(t('Call')),
+                  ),
+              ],
+            ),
           ],
-        ),
+          if (shop.cashOnly) ...[
+            const SizedBox(height: 10),
+            Text(t('Cash only until a manager approves this shop.'),
+                style: theme.textTheme.bodySmall),
+          ],
+          if (dues != null && dues.totalPaise > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              dues.over60Paise > 0
+                  ? t('Owes {money}, {old} of it over 60 days.', {
+                      'money': money(dues.totalPaise),
+                      'old': money(dues.over60Paise),
+                    })
+                  : t('Owes {money}.', {'money': money(dues.totalPaise)}),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          if (shop.schemes.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(t('Schemes'), style: theme.textTheme.labelMedium),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final scheme in shop.schemes)
+                  Pill(scheme.name,
+                      tone: Tone.brand, icon: Icons.local_offer_rounded),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -275,6 +374,18 @@ class _OrderSheet extends StatefulWidget {
 
 class _OrderSheetState extends State<_OrderSheet> {
   final _quantities = <String, num>{};
+  final _fields = <String, TextEditingController>{};
+
+  @override
+  void dispose() {
+    for (final f in _fields.values) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  TextEditingController _field(String id) =>
+      _fields.putIfAbsent(id, () => TextEditingController());
 
   int get _beforeSchemes {
     var total = 0.0;
@@ -284,49 +395,153 @@ class _OrderSheetState extends State<_OrderSheet> {
     return total.round();
   }
 
+  void _step(String id, int by) {
+    final now = (_quantities[id] ?? 0) + by;
+    final next = now < 0 ? 0 : now;
+    setState(() => _quantities[id] = next);
+    final text = next == 0 ? '' : '$next';
+    _field(id).value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lines = [
       for (final e in _quantities.entries)
         if (e.value > 0) Line(e.key, e.value),
     ];
+    final c = context.iraj;
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-          title: Text(widget.fromBag ? t('Sell from my bag') : t('Take an order'))),
+        title: Text(
+            widget.fromBag ? t('Sell from my bag') : t('Take an order')),
+      ),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(widget.shop.shop.name,
+                style: theme.textTheme.bodySmall),
+          ),
           for (final item in widget.shop.items)
-            ListTile(
-              title: Text(item.name),
-              subtitle: Text(t('{money} a {unit}', {'money': money(item.unitPaise), 'unit': item.unit})),
-              trailing: SizedBox(
-                width: 80,
-                child: TextField(
-                  keyboardType:
-                      TextInputType.numberWithOptions(decimal: true),
-                  textAlign: TextAlign.end,
-                  decoration: InputDecoration(hintText: '0', suffixText: item.unit),
-                  onChanged: (v) => setState(
-                      () => _quantities[item.id] = num.tryParse(v) ?? 0),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Panel(
+                borderColor: (_quantities[item.id] ?? 0) > 0
+                    ? c.primary.withValues(alpha: 0.5)
+                    : null,
+                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.name,
+                              style: theme.textTheme.titleSmall
+                                  ?.copyWith(fontSize: 15)),
+                          const SizedBox(height: 2),
+                          Text(
+                            t('{money} a {unit}', {
+                              'money': money(item.unitPaise),
+                              'unit': item.unit,
+                            }),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    _StepButton(
+                      icon: Icons.remove_rounded,
+                      onTap: () => _step(item.id, -1),
+                    ),
+                    SizedBox(
+                      width: 56,
+                      child: TextField(
+                        controller: _field(item.id),
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium,
+                        decoration: const InputDecoration(
+                          hintText: '0',
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 8),
+                        ),
+                        onChanged: (v) => setState(
+                            () => _quantities[item.id] = num.tryParse(v) ?? 0),
+                      ),
+                    ),
+                    _StepButton(
+                      icon: Icons.add_rounded,
+                      primary: true,
+                      onTap: () => _step(item.id, 1),
+                    ),
+                  ],
                 ),
               ),
             ),
           if (widget.shop.items.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(t('This shop has no items on its order sheet.')),
+            EmptyNote(
+              icon: Icons.inventory_2_outlined,
+              title: t('This shop has no items on its order sheet.'),
             ),
         ],
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: lines.isEmpty ? null : () => Navigator.pop(context, lines),
-            child: Text(lines.isEmpty
-                ? t('Enter quantities')
-                : widget.fromBag ? t('Sell · {money} before schemes', {'money': money(_beforeSchemes)}) : t('Book · {money} before schemes', {'money': money(_beforeSchemes)})),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: c.card,
+            border: Border(top: BorderSide(color: c.border)),
           ),
+          child: BrandButton(
+            label: lines.isEmpty
+                ? t('Enter quantities')
+                : widget.fromBag
+                    ? t('Sell · {money} before schemes',
+                        {'money': money(_beforeSchemes)})
+                    : t('Book · {money} before schemes',
+                        {'money': money(_beforeSchemes)}),
+            icon: lines.isEmpty ? null : Icons.check_rounded,
+            onPressed:
+                lines.isEmpty ? null : () => Navigator.pop(context, lines),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton(
+      {required this.icon, required this.onTap, this.primary = false});
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.iraj;
+    return Material(
+      color: primary ? c.accent : c.muted,
+      borderRadius: BorderRadius.circular(Radii.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Radii.md),
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(icon,
+              size: 20, color: primary ? c.accentForeground : c.foreground),
         ),
       ),
     );

@@ -37,10 +37,17 @@ class Workspace {
   Workspace.fromJson(Json j)
       : slug = j['slug'] as String,
         name = j['name'] as String,
-        available = j['available'] as bool? ?? true;
+        available = j['available'] as bool? ?? true,
+        uses = j['uses'] == null
+            ? null
+            : [for (final u in j['uses'] as List) '$u'];
   final String slug;
   final String name;
   final bool available;
+
+  /// The app's parts the person uses here (`field`). Null from a server that
+  /// doesn't say yet.
+  final List<String>? uses;
 }
 
 class Me {

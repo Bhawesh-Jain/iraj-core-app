@@ -326,4 +326,66 @@ const hi = <String, String>{
       'बिना सिग्नल के की गई {n} विज़िट भेजी जा रही हैं।',
   '{shop}: not taken':
       '{shop}: नहीं ली गई',
+  'Anything not yet sent from this phone is lost, and your trail stops.':
+      'इस फ़ोन से जो अभी नहीं भेजा गया, वह मिट जाएगा, और आपका रास्ता रिकॉर्ड होना बंद हो जाएगा।',
+  'Call':
+      'कॉल करें',
+  'Checked in':
+      'चेक-इन किया',
+  'Day done':
+      'दिन पूरा हुआ',
+  'Field Sales':
+      'फ़ील्ड सेल्स',
+  'Find a shop by name, or add one where you stand.':
+      'नाम से दुकान खोजें, या जहाँ खड़े हैं वहाँ नई दुकान जोड़ें।',
+  'Good afternoon':
+      'नमस्ते',
+  'Good evening':
+      'शुभ संध्या',
+  'Good morning':
+      'सुप्रभात',
+  'Hello, {name}':
+      'नमस्ते, {name}',
+  'More':
+      'और',
+  'No beat today':
+      'आज कोई बीट नहीं',
+  'No field sales for you yet':
+      'अभी आपके लिए फ़ील्ड सेल्स नहीं है',
+  'None of your workspaces has Field Sales set up for you. Ask your manager to switch it on and add you as a salesperson.':
+      'आपके किसी भी वर्कस्पेस में आपके लिए फ़ील्ड सेल्स चालू नहीं है। अपने मैनेजर से इसे चालू करके आपको सेल्सपर्सन के रूप में जोड़ने को कहें।',
+  'Not recording':
+      'रिकॉर्ड नहीं हो रहा',
+  'Ready when you are':
+      'जब आप तैयार हों',
+  'Recording':
+      'रिकॉर्ड हो रहा है',
+  'Search by name, owner, city or phone, or see the shops within 500 metres.':
+      'नाम, मालिक, शहर या फ़ोन से खोजें, या 500 मीटर के अंदर की दुकानें देखें।',
+  'Shops':
+      'दुकानें',
+  'Sign out?':
+      'साइन आउट करें?',
+  'Start your day to record visits and your trail.':
+      'विज़िट और अपना रास्ता रिकॉर्ड करने के लिए अपना दिन शुरू करें।',
+  'Started at {time}.':
+      '{time} पर शुरू हुआ।',
+  'This month':
+      'इस महीने',
+  'Today\'s work':
+      'आज का काम',
+  'Version {v}':
+      'वर्ज़न {v}',
+  'Visited':
+      'विज़िट हो गई',
+  'Where are you selling today?':
+      'आज आप कहाँ बेच रहे हैं?',
+  'Your day is on':
+      'आपका दिन चालू है',
+  'Your field sales day, in your pocket.':
+      'आपका फ़ील्ड सेल्स का दिन, आपकी जेब में।',
+  'by Iraj Technologies':
+      'इराज टेक्नोलॉजीज़ द्वारा',
+  '{done} of {all} visited':
+      '{all} में से {done} विज़िट हुईं',
 };
