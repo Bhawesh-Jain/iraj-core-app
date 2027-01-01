@@ -198,35 +198,40 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 onPressed: _checkIn,
               )
             else ...[
-              GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 0.92,
-                children: [
-                  ActionTile(
-                    icon: Icons.receipt_long_rounded,
-                    label: t('Take an order'),
-                    primary: true,
-                    onTap: _busy
-                        ? null
-                        : () => _order(shop, open.id, fromBag: false),
-                  ),
-                  ActionTile(
-                    icon: Icons.shopping_bag_rounded,
-                    label: t('Sell from my bag'),
-                    onTap: _busy
-                        ? null
-                        : () => _order(shop, open.id, fromBag: true),
-                  ),
-                  ActionTile(
-                    icon: Icons.currency_rupee_rounded,
-                    label: t('Collect money'),
-                    onTap: _busy ? null : () => _collect(open.id),
-                  ),
-                ],
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ActionTile(
+                        icon: Icons.receipt_long_rounded,
+                        label: t('Take an order'),
+                        primary: true,
+                        onTap: _busy
+                            ? null
+                            : () => _order(shop, open.id, fromBag: false),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ActionTile(
+                        icon: Icons.shopping_bag_rounded,
+                        label: t('Sell from my bag'),
+                        onTap: _busy
+                            ? null
+                            : () => _order(shop, open.id, fromBag: true),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ActionTile(
+                        icon: Icons.currency_rupee_rounded,
+                        label: t('Collect money'),
+                        onTap: _busy ? null : () => _collect(open.id),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
