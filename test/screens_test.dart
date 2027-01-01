@@ -155,6 +155,8 @@ Future<void> _shot(
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  // Real shadows, as on a phone, put back before the test's own checks.
+  debugDisableShadows = false;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -181,13 +183,11 @@ Future<void> _shot(
   }
   await expectLater(
       find.byType(MaterialApp), matchesGoldenFile('screens/$name.png'));
+  debugDisableShadows = true;
 }
 
 void main() {
   setUpAll(_fonts);
-  // Real shadows, as on a phone.
-  setUp(() => debugDisableShadows = false);
-  tearDown(() => debugDisableShadows = true);
   tearDown(() => Lang.code.value = 'en');
 
   testWidgets('sign in', (t) => _shot(t, 'sign_in', const SignInScreen()));
