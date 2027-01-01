@@ -1,0 +1,48 @@
+# Fetches the website's fonts from Google Fonts (all under the SIL Open
+# Font License) and commits them as static files to assets/fonts, so the app
+# needs no network for its type. Run it by hand from Actions when a font
+# should change.
+name: Fonts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and cut the fonts to the weights the app uses
+        run: |
+          set -e
+          pip install --quiet fonttools
+          base=https://github.com/google/fonts/raw/main/ofl
+          mkdir -p /tmp/f assets/fonts
+          curl -fsSL -o /tmp/f/outfit.ttf "$base/outfit/Outfit%5Bwght%5D.ttf"
+          curl -fsSL -o /tmp/f/montserrat.ttf "$base/montserrat/Montserrat%5Bwght%5D.ttf"
+          curl -fsSL -o /tmp/f/deva.ttf "$base/notosansdevanagari/NotoSansDevanagari%5Bwdth,wght%5D.ttf"
+          for w in 400:Regular 500:Medium 600:SemiBold 700:Bold; do
+            fonttools varLib.instancer /tmp/f/outfit.ttf wght=${w%%:*} -o assets/fonts/Outfit-${w##*:}.ttf
+          done
+          for w in 600:SemiBold 700:Bold 800:ExtraBold; do
+            fonttools varLib.instancer /tmp/f/montserrat.ttf wght=${w%%:*} -o assets/fonts/Montserrat-${w##*:}.ttf
+          done
+          for w in 400:Regular 500:Medium 600:SemiBold 700:Bold; do
+            fonttools varLib.instancer /tmp/f/deva.ttf wght=${w%%:*} wdth=100 -o assets/fonts/NotoSansDevanagari-${w##*:}.ttf
+          done
+          curl -fsSL -o assets/fonts/OFL-Outfit.txt "$base/outfit/OFL.txt"
+          curl -fsSL -o assets/fonts/OFL-Montserrat.txt "$base/montserrat/OFL.txt"
+          curl -fsSL -o assets/fonts/OFL-NotoSansDevanagari.txt "$base/notosansdevanagari/OFL.txt"
+          ls -la assets/fonts
+      - name: Commit them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/fonts
+          git diff --cached --quiet || { git commit -m "Fonts: Outfit, Montserrat and Noto Sans Devanagari, as on the website"; git push; }
