@@ -28,7 +28,7 @@ jobs:
       - run: flutter --version
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test
+      - run: flutter test --exclude-tags screens
       # A release APK against UAT, for trying on a phone. Signed with the
       # debug key until the upload key is in the repository's secrets.
       - run: >

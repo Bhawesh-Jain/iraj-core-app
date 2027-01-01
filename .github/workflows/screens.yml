@@ -1,0 +1,36 @@
+# Pictures of the main screens with made-up data (test/screens_test.dart),
+# put on the branch "screens" to look at without a phone.
+name: Screens
+
+on:
+  workflow_dispatch:
+  # Also on each push to a work branch, to look before it reaches main.
+  push:
+    branches-ignore: [main, screens]
+
+permissions:
+  contents: write
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --tags screens --update-goldens test/screens_test.dart
+      - name: Put the pictures on the screens branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/shots && cp test/screens/*.png /tmp/shots/
+          git checkout --orphan screens-new
+          git rm -rfq .
+          cp /tmp/shots/*.png .
+          git add *.png
+          git commit -qm "Screens from ${GITHUB_SHA::7}"
+          git push -f origin HEAD:screens
